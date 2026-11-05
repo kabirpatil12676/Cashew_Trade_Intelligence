@@ -1,0 +1,419 @@
+// =============================================================================
+// FILE: powerbi/dax_measures.dax
+// PROJECT: Cashew Trade Intelligence — Konkan Kernel Traders
+// PURPOSE: Complete Production DAX Measure Library (All 19 KPIs + Core Measures)
+//
+// FORMAT: Power BI Tabular Model Scripting / DAX Studio / Measure Table
+//
+// SYNTHETIC DATA DISCLAIMER:
+// All measures evaluate deterministic synthetic business records (SEED=42).
+// No actual financial, commercial, or market data is represented.
+// =============================================================================
+
+
+// =============================================================================
+// DISPLAY FOLDER: 1. Sales & Commercial Revenue
+// =============================================================================
+
+/// KPI-01: Net Sales Revenue (ex-GST)
+/// Primary commercial revenue top-line strictly excluding statutory GST liabilities.
+Net Sales Revenue = 
+SUM(fact_sales_item[net_taxable_amount])
+
+
+/// Gross Invoiced Sales Amount (Inclusive of GST and Discounts)
+/// Financial gross billed revenue representing full customer contractual liability.
+Gross Billed Sales = 
+SUM(fact_sales_item[gross_amount]) + SUM(fact_sales_item[gst_amount])
+
+
+/// Total Commercial Trade Discounts Granted
+Total Trade Discounts = 
+SUM(fact_sales_item[discount_amount])
+
+
+/// Blended Trade Discount Rate %
+Effective Discount % = 
+DIVIDE([Total Trade Discounts], SUM(fact_sales_item[gross_amount]), 0)
+
+
+/// KPI-02: Total Volume Sold in Kilograms
+Total Volume Sold (kg) = 
+SUM(fact_sales_item[quantity_kg])
+
+
+/// KPI-02b: Total Volume Sold in Metric Tons (MT)
+Total Volume Sold (MT) = 
+DIVIDE([Total Volume Sold (kg)], 1000, 0)
+
+
+/// Distinct Wholesale Sales Invoices Billed
+Distinct Invoices Billed = 
+DISTINCTCOUNT(fact_sales_item[invoice_id])
+
+
+/// Distinct Active Purchasing Customers
+Active Purchasing Customers = 
+DISTINCTCOUNT(fact_sales_item[customer_id])
+
+
+/// KPI-03: Realized Average Selling Price (ASP) per kg
+/// Realized ex-GST revenue earned per unit weight after commercial trade discounts.
+Average Selling Price (ASP) = 
+DIVIDE([Net Sales Revenue], [Total Volume Sold (kg)], 0)
+
+
+/// KPI-04: Average Order Value (AOV) per Wholesale Invoice
+Average Order Value = 
+DIVIDE([Net Sales Revenue], [Distinct Invoices Billed], 0)
+
+
+/// Revenue in Previous Year (Same Period Last Year)
+Revenue Prior Year = 
+CALCULATE(
+    [Net Sales Revenue],
+    SAMEPERIODLASTYEAR(dim_date[calendar_date])
+)
+
+
+/// KPI-05: Year-over-Year (YoY) Revenue Growth %
+YoY Revenue Growth % = 
+VAR CurrentRev = [Net Sales Revenue]
+VAR PriorRev = [Revenue Prior Year]
+RETURN
+DIVIDE(CurrentRev - PriorRev, PriorRev, BLANK())
+
+
+// =============================================================================
+// DISPLAY FOLDER: 2. Profitability & Gross Margin
+// =============================================================================
+
+/// KPI-06: Cost of Goods Sold (COGS)
+/// Capitalized inventory cost of goods sold based on perpetual Moving Weighted-Average Cost (MAC).
+Cost of Goods Sold (COGS) = 
+SUM(fact_sales_item[total_cogs_amount])
+
+
+/// KPI-07: Gross Profit Amount (INR)
+/// Absolute gross trading cash margin after deducting landed kernel acquisition costs.
+Gross Profit Amount = 
+[Net Sales Revenue] - [Cost of Goods Sold (COGS)]
+
+
+/// KPI-08: Blended Realized Gross Margin %
+/// Core indicator of commercial pricing power and trade efficiency. Target band: 12.50% - 14.50%.
+Gross Margin % = 
+DIVIDE([Gross Profit Amount], [Net Sales Revenue], 0)
+
+
+/// KPI-09: Unit Cash Gross Contribution per kg
+/// Absolute gross cash contribution generated per kilogram sold.
+Gross Profit per kg = 
+DIVIDE([Gross Profit Amount], [Total Volume Sold (kg)], 0)
+
+
+/// Realized Cost per Kilogram Sold
+Realized COGS per kg = 
+DIVIDE([Cost of Goods Sold (COGS)], [Total Volume Sold (kg)], 0)
+
+
+// =============================================================================
+// DISPLAY FOLDER: 3. Procurement & Landed Cost Dynamics
+// =============================================================================
+
+/// Total Purchased Weight in Kilograms
+Total Inward Purchased (kg) = 
+SUM(fact_purchase_item[quantity_kg])
+
+
+/// Total Purchased Weight in Metric Tons
+Total Inward Purchased (MT) = 
+DIVIDE([Total Inward Purchased (kg)], 1000, 0)
+
+
+/// Total Cashew Kernel Base Spend (Excluding Freight & Handling)
+Total Base Procurement Spend = 
+SUM(fact_purchase_item[base_amount])
+
+
+/// Total Inward Freight Charges Allocated
+Total Allocated Freight = 
+SUM(fact_purchase_item[allocated_freight])
+
+
+/// Total Inward Handling Charges Allocated
+Total Allocated Handling = 
+SUM(fact_purchase_item[allocated_handling])
+
+
+/// Total Logistics Incurred (Freight + Handling)
+Total Logistics Friction Spend = 
+[Total Allocated Freight] + [Total Allocated Handling]
+
+
+/// KPI-10: Total Landed Procurement Spend
+/// Cash committed to acquiring kernel stock, including freight and unloading labor.
+Total Landed Procurement Spend = 
+SUM(fact_purchase_item[landed_cost_amount])
+
+
+/// Average Landed Sourcing Cost per Kilogram
+Average Landed Sourcing Cost = 
+DIVIDE([Total Landed Procurement Spend], [Total Inward Purchased (kg)], 0)
+
+
+/// KPI-11: Freight & Handling Logistics Burden %
+/// Ratio of inward transport and unloading cost relative to base cashew purchase value.
+Logistics Burden % = 
+DIVIDE([Total Logistics Friction Spend], [Total Base Procurement Spend], 0)
+
+
+/// Sourcing Standard Cost Benchmark Value
+Benchmark Standard Spend = 
+SUMX(
+    fact_purchase_item,
+    fact_purchase_item[quantity_kg] * RELATED(dim_product[standard_cost_inr])
+)
+
+
+/// KPI-12: Purchase Price Variance (PPV) vs Scenario Benchmark Standard
+/// Evaluates procurement price deviation against standard cost on a quantity-weighted basis.
+Purchase Price Variance % = 
+VAR ActualBase = [Total Base Procurement Spend]
+VAR StandardBase = [Benchmark Standard Spend]
+RETURN
+DIVIDE(ActualBase - StandardBase, StandardBase, 0)
+
+
+/// Total Purchase Receipts Handled (GRNs)
+Distinct Consignment Receipts = 
+DISTINCTCOUNT(fact_purchase_item[receipt_id])
+
+
+/// Realized Inward Transit Lead Time (Days)
+Average Realized Lead Time Days = 
+AVERAGEX(
+    fact_purchase_item,
+    fact_purchase_item[realized_lead_time_days]
+)
+
+
+// =============================================================================
+// DISPLAY FOLDER: 4. Inventory Valuation & Stock Dynamics
+// =============================================================================
+
+/// Number of Monitored Calendar Days in Selected Context Window
+Days In Context = 
+COUNTROWS(dim_date)
+
+
+/// Closing Stock Quantity on Last Selected Date
+Closing Stock Quantity (kg) = 
+CALCULATE(
+    SUM(fact_inventory_daily[closing_stock_kg]),
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// Closing Stock Valuation on Last Selected Date
+Closing Inventory Valuation = 
+CALCULATE(
+    SUM(fact_inventory_daily[inventory_value]),
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// Portfolio Average Daily Inventory Asset Value
+/// Evaluates average daily inventory value across all active days in the slicer context.
+Average Daily Inventory Value = 
+AVERAGEX(
+    VALUES(dim_date[calendar_date]),
+    CALCULATE(SUM(fact_inventory_daily[inventory_value]))
+)
+
+
+/// KPI-13: Period-Matched Annualized Inventory Turnover
+/// Formula: ((Sales COGS in Window / Days) * 365) / Average Daily Inventory Value
+Annualized Inventory Turnover = 
+VAR PeriodCOGS = [Cost of Goods Sold (COGS)]
+VAR DaysCount = [Days In Context]
+VAR DailyRunRate = DIVIDE(PeriodCOGS, DaysCount, 0)
+VAR AnnualizedCOGS = DailyRunRate * 365
+VAR AvgDailyInv = [Average Daily Inventory Value]
+RETURN
+DIVIDE(AnnualizedCOGS, AvgDailyInv, BLANK())
+
+
+/// KPI-14: Period-Matched Days Sales of Inventory (DSI)
+/// Measures average days required to turn over on-hand cashew stock.
+Days Sales of Inventory (DSI) = 
+VAR PeriodCOGS = [Cost of Goods Sold (COGS)]
+VAR DaysCount = [Days In Context]
+VAR DailyRunRate = DIVIDE(PeriodCOGS, DaysCount, 0)
+VAR AvgDailyInv = [Average Daily Inventory Value]
+RETURN
+DIVIDE(AvgDailyInv, DailyRunRate, BLANK())
+
+
+/// Total Monitored SKU-Days
+Total SKU Days Monitored = 
+COUNTROWS(fact_inventory_daily)
+
+
+/// Count of SKU-Days with Complete Zero Stock
+Zero Stock SKU Days = 
+CALCULATE(
+    COUNTROWS(fact_inventory_daily),
+    fact_inventory_daily[closing_stock_kg] = 0
+)
+
+
+/// KPI-15a: Stockout Rate %
+/// Proportion of operational SKU-days where closing warehouse stock was zero.
+Stockout Rate % = 
+DIVIDE([Zero Stock SKU Days], [Total SKU Days Monitored], 0)
+
+
+/// Unfulfilled Customer Demand Quantity in kg
+Unfulfilled Demand Volume (kg) = 
+SUM(fact_unmet_demand[unmet_qty_kg])
+
+
+/// Unfulfilled Customer Demand Quantity in MT
+Unfulfilled Demand Volume (MT) = 
+DIVIDE([Unfulfilled Demand Volume (kg)], 1000, 0)
+
+
+/// Total Customer Requested Demand (Fulfilled + Unmet)
+Total Requested Demand (kg) = 
+[Total Volume Sold (kg)] + [Unfulfilled Demand Volume (kg)]
+
+
+/// KPI-15b: Order Fill Rate %
+/// Measures commercial service fulfillment performance. Target: >= 97.5%.
+Order Fill Rate % = 
+DIVIDE([Total Volume Sold (kg)], [Total Requested Demand (kg)], 1.0)
+
+
+/// Theoretical Lost Gross Revenue Foregone from Stockouts
+Opportunity Revenue Lost = 
+SUM(fact_unmet_demand[opportunity_revenue_lost])
+
+
+/// KPI-16: Physical Stock Aged Over 60 Days (kg)
+/// Evaluates high-value whole kernel batches held beyond 60 days.
+Aged Stock Over 60d (kg) = 
+CALCULATE(
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    fact_stock_age_monthly[is_aged_over_60d] = 1
+)
+
+
+/// KPI-16b: Stock Ageing Index %
+/// Ratio of stock aged > 60 days relative to total on-hand physical batch inventory.
+Stock Ageing Ratio % = 
+DIVIDE(
+    [Aged Stock Over 60d (kg)],
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    0
+)
+
+
+// =============================================================================
+// DISPLAY FOLDER: 5. Accounts Receivable, Aging & Cash Flow
+// =============================================================================
+
+/// Total As-Of Outstanding Accounts Receivable Balance
+/// Reconstructed open debt as of selected month-end date.
+As-Of Open AR = 
+SUM(fact_ar_aging_monthly[open_balance_amount])
+
+
+/// Total Overdue Accounts Receivable (Days Past Due > 0)
+Overdue AR Amount = 
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    fact_ar_aging_monthly[is_overdue] = 1
+)
+
+
+/// Current Accounts Receivable (Within Contracted Payment Terms)
+Current AR Not Due = 
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    fact_ar_aging_monthly[is_overdue] = 0
+)
+
+
+/// KPI-18: Accounts Receivable Overdue Ratio %
+/// Proportion of open debtor book that has breached agreed payment maturity dates.
+Overdue AR Ratio % = 
+DIVIDE([Overdue AR Amount], [As-Of Open AR], 0)
+
+
+/// Trailing 365-Day Gross Invoiced Sales Denominator for DSO
+Trailing 365d Gross Invoiced Sales = 
+VAR SelectedDate = MAX(dim_date[calendar_date])
+RETURN
+CALCULATE(
+    SUM(fact_sales_item[gross_amount]) + SUM(fact_sales_item[gst_amount]),
+    DATESINPERIOD(dim_date[calendar_date], SelectedDate, -365, DAY)
+)
+
+
+/// KPI-17: As-Of Days Sales Outstanding (DSO)
+/// Evaluates average collection delay using as-of open debt against trailing 365-day invoiced sales.
+Days Sales Outstanding (DSO) = 
+VAR OpenAR = [As-Of Open AR]
+VAR TrailingSales = [Trailing 365d Gross Invoiced Sales]
+VAR DailyRunRate = DIVIDE(TrailingSales, 365, 0)
+RETURN
+DIVIDE(OpenAR, DailyRunRate, BLANK())
+
+
+/// Beginning Accounts Receivable Balance at Start of Window
+Opening AR = 
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    FIRSTDATE(dim_date[calendar_date])
+)
+
+
+/// Ending Accounts Receivable Balance at End of Window
+Ending AR = 
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// Ending Accounts Receivable Not Yet Due at End of Window
+Ending AR Not Due = 
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    LASTDATE(dim_date[calendar_date]),
+    fact_ar_aging_monthly[is_overdue] = 0
+)
+
+
+/// Cash Invoiced Credit Sales in Window
+Credit Sales In Window = 
+CALCULATE(
+    SUM(fact_sales_item[gross_amount]) + SUM(fact_sales_item[gst_amount])
+)
+
+
+/// Total Customer Remittance Collections Realized
+Calculated Collections = 
+[Opening AR] + [Credit Sales In Window] - [Ending AR]
+
+
+/// Total Collectible Customer Receivables in Window
+Total Collectible Debt = 
+[Opening AR] + [Credit Sales In Window] - [Ending AR Not Due]
+
+
+/// KPI-19: Collection Efficiency Index (CEI) %
+/// Evaluates collection performance relative to available collectible debt. Target: 85.0% - 92.0%.
+Collection Efficiency Index (CEI) = 
+DIVIDE([Calculated Collections], [Total Collectible Debt], 0)

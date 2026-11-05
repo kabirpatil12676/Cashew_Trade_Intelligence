@@ -1,0 +1,19 @@
+supplier_id,supplier_name,supplier_type,contact_person,phone_number,email,city,state,state_code,gstin,lead_time_days,payment_terms_days,quality_rating,is_active,city_id
+SUPP-001,Sawantwadi Cashew Processors Pvt Ltd,Primary RCN Processor & Miller,Suresh Prabhu,+91 942201 1007,sales@sawantwadicashews.com,Sawantwadi,Maharashtra,27,27AABCS1001G1Z2,4,15,4.75,True,GEO-002
+SUPP-002,Konkan Agro Processing Works,Primary RCN Processor & Miller,Mahesh Patil,+91 942202 1014,sales@konkancashews.com,Vengurla,Maharashtra,27,27AABCS1002G1Z3,5,15,4.8,True,GEO-003
+SUPP-003,Sindhudurg Cashew Millers Cooperative,Primary RCN Processor & Miller,Ganesh Kulkarni,+91 942203 1021,sales@sindhudurgcashews.com,Sawantwadi,Maharashtra,27,27AABCS1003G1Z4,6,21,4.4,True,GEO-002
+SUPP-004,Ratnagiri Premium Kernels LLP,Primary RCN Processor & Miller,Vijay Sawant,+91 942204 1028,sales@ratnagiricashews.com,Ratnagiri,Maharashtra,27,27AABCS1004G1Z5,4,15,4.65,True,GEO-004
+SUPP-005,Malvan Coastal Cashew Industries,Primary RCN Processor & Miller,Anand Prabhu,+91 942205 1035,sales@malvancashews.com,Vengurla,Maharashtra,27,27AABCS1005G1Z6,5,15,4.55,True,GEO-003
+SUPP-006,Western Ghats Cashew Products,Primary RCN Processor & Miller,Prakash Patil,+91 942206 1042,sales@westerncashews.com,Sawantwadi,Maharashtra,27,27AABCS1006G1Z7,6,21,4.35,True,GEO-002
+SUPP-007,Mangalore Port Importers & Processors,Port Importer & Processor,Dattatray Kulkarni,+91 942207 1049,sales@mangalorecashews.com,Mangaluru,Karnataka,29,29AABCS1007G1Z8,7,30,4.7,True,GEO-014
+SUPP-008,Canara Cashew Import Corporation,Port Importer & Processor,Santosh Sawant,+91 942208 1056,sales@canaracashews.com,Mangaluru,Karnataka,29,29AABCS1008G1Z9,8,30,4.6,True,GEO-014
+SUPP-009,Dakshina Cashew Mills,Port Importer & Processor,Deepak Prabhu,+91 942209 1063,sales@dakshinacashews.com,Mangaluru,Karnataka,29,29AABCS1009G1Z1,7,30,4.5,True,GEO-014
+SUPP-010,Udupi Marine & Agro Imports,Port Importer & Processor,Naveen Patil,+91 942210 1070,sales@udupicashews.com,Udupi,Karnataka,29,29AABCS1010G1Z2,8,30,4.45,True,GEO-015
+SUPP-011,Goa Cashew Processing Unit,Regional Processing Mill,Shekhar Kulkarni,+91 942211 1077,sales@goacashews.com,Panaji,Goa,30,30AABCS1011G1Z3,4,15,4.6,True,GEO-009
+SUPP-012,Ponda Cashew Industries Pvt Ltd,Regional Processing Mill,Ramesh Sawant,+91 942212 1084,sales@pondacashews.com,Panaji,Goa,30,30AABCS1012G1Z4,4,15,4.55,True,GEO-009
+SUPP-013,Mandovi Agro Products,Regional Processing Mill,Suresh Prabhu,+91 942213 1091,sales@mandovicashews.com,Mapusa,Goa,30,30AABCS1013G1Z5,5,21,4.3,True,GEO-011
+SUPP-014,Belgaum Cashew Roasting & Mills,Regional Processing Mill,Mahesh Patil,+91 942214 1098,sales@belgaumcashews.com,Belagavi,Karnataka,29,29AABCS1014G1Z6,3,15,4.4,True,GEO-012
+SUPP-015,Kolhapur Agro Commodity Processors,Regional Processing Mill,Ganesh Kulkarni,+91 942215 1105,sales@kolhapurcashews.com,Kolhapur,Maharashtra,27,27AABCS1015G1Z7,2,15,4.65,True,GEO-001
+SUPP-016,Sangli Dry Fruit Merchants Syndicate,Wholesale Aggregator & Broker,Vijay Sawant,+91 942216 1112,sales@sanglicashews.com,Sangli,Maharashtra,27,27AABCS1016G1Z8,3,10,4.25,True,GEO-005
+SUPP-017,Kolhapur Grain & Nut Brokers,Wholesale Aggregator & Broker,Anand Prabhu,+91 942217 1119,sales@kolhapurcashews.com,Kolhapur,Maharashtra,27,27AABCS1017G1Z9,2,10,4.3,True,GEO-001
+SUPP-018,Bunder Cashew Trading Agency,Wholesale Aggregator & Broker,Prakash Patil,+91 942218 1126,sales@bundercashews.com,Mangaluru,Karnataka,29,29AABCS1018G1Z1,6,15,4.15,True,GEO-014

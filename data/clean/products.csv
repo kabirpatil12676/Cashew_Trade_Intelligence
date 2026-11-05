@@ -1,0 +1,15 @@
+sku_id,sku_code,product_name,grade_code,grade_category,kernel_type,count_per_pound_min,count_per_pound_max,packaging_type,unit_weight_kg,standard_cost_inr,base_list_price_inr,target_margin_pct,gst_rate_pct,hsn_code,reorder_level_kg,safety_stock_kg,is_active
+SKU-W180-BULK,W180-10K,W180 White Whole King Cashew Kernels 10kg Tin,W180,Premium Whole,Whole,170.0,180.0,10kg Vacuum Tin,10.0,860.0,1100.0,21.82,5.0,80132,600.0,300.0,True
+SKU-W210-BULK,W210-10K,W210 Jumbo White Whole Cashew Kernels 10kg Tin,W210,Premium Whole,Whole,200.0,210.0,10kg Vacuum Tin,10.0,770.0,970.0,20.62,5.0,80132,1000.0,500.0,True
+SKU-W240-BULK,W240-10K,W240 Standard Large White Whole Cashew Kernels 10kg Tin,W240,Standard Whole,Whole,220.0,240.0,10kg Vacuum Tin,10.0,695.0,855.0,18.71,5.0,80132,1500.0,750.0,True
+SKU-W320-BULK,W320-10K,W320 Standard White Whole Cashew Kernels 10kg Tin,W320,Standard Whole,Whole,300.0,320.0,10kg Vacuum Tin,10.0,625.0,765.0,18.3,5.0,80132,2500.0,1200.0,True
+SKU-W450-BULK,W450-10K,W450 Economy White Whole Cashew Kernels 10kg Tin,W450,Economy Whole,Whole,400.0,450.0,10kg Vacuum Tin,10.0,555.0,670.0,17.16,5.0,80132,800.0,400.0,True
+SKU-SW320-BULK,SW320-10K,SW320 Scorched Whole Cashew Kernels 10kg Tin,SW320,Scorched Whole,Whole,300.0,320.0,10kg Vacuum Tin,10.0,565.0,675.0,16.3,5.0,80132,800.0,400.0,True
+SKU-SS-BULK,SS-10K,SS Scorched Split Cashew Kernels 10kg Tin,SS,Scorched Whole,Brokens,,,10kg Vacuum Tin,10.0,485.0,575.0,15.65,5.0,80132,800.0,400.0,True
+SKU-JH-BULK,JH-10K,JH Jambo Halves Split Cashew Kernels 10kg Tin,JH,Brokens & Splits,Brokens,,,10kg Vacuum Tin,10.0,555.0,658.0,15.65,5.0,80132,2000.0,1000.0,True
+SKU-LWP-BULK,LWP-10K,LWP Large White Pieces Cashew Kernels 10kg Tin,LWP,Brokens & Splits,Brokens,,,10kg Vacuum Tin,10.0,520.0,618.0,15.86,5.0,80132,1800.0,900.0,True
+SKU-SWP-BULK,SWP-10K,SWP Small White Pieces Cashew Kernels 10kg Tin,SWP,Brokens & Splits,Brokens,,,10kg Vacuum Tin,10.0,465.0,550.0,15.45,5.0,80132,1200.0,600.0,True
+SKU-BB-BULK,BB-10K,BB Baby Bits Cashew Meal Kernels 10kg Tin,BB,Brokens & Splits,Brokens,,,10kg Vacuum Tin,10.0,405.0,475.0,14.74,5.0,80132,800.0,400.0,True
+SKU-W320-RET,W320-RET,W320 White Whole Consumer Retail Pouches (500g x 20) 10kg Carton,W320-RET,Retail Pack,Whole,300.0,320.0,10kg Carton (500g x 20),10.0,660.0,835.0,20.96,5.0,80132,500.0,250.0,True
+SKU-W240-RET,W240-RET,W240 White Whole Consumer Retail Pouches (500g x 20) 10kg Carton,W240-RET,Retail Pack,Whole,220.0,240.0,10kg Carton (500g x 20),10.0,735.0,930.0,20.97,5.0,80132,400.0,200.0,True
+SKU-ROAST-SALT,ROAST-10K,Roasted & Salted W320 Cashew Kernels 10kg Tin,ROAST-W320,Value-Added Processed,Processed,300.0,320.0,10kg Vacuum Tin,10.0,760.0,1000.0,24.0,12.0,210690,500.0,250.0,True
