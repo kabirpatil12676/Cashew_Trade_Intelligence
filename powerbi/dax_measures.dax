@@ -326,13 +326,13 @@ DIVIDE(
 /// Total As-Of Outstanding Accounts Receivable Balance
 /// Reconstructed open debt as of selected month-end date.
 As-Of Open AR = 
-SUM(fact_ar_aging_monthly[open_balance_amount])
+SUM(fact_ar_aging_monthly[open_balance])
 
 
 /// Total Overdue Accounts Receivable (Days Past Due > 0)
 Overdue AR Amount = 
 CALCULATE(
-    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    SUM(fact_ar_aging_monthly[open_balance]),
     fact_ar_aging_monthly[is_overdue] = 1
 )
 
@@ -340,7 +340,7 @@ CALCULATE(
 /// Current Accounts Receivable (Within Contracted Payment Terms)
 Current AR Not Due = 
 CALCULATE(
-    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    SUM(fact_ar_aging_monthly[open_balance]),
     fact_ar_aging_monthly[is_overdue] = 0
 )
 
@@ -374,7 +374,7 @@ DIVIDE(OpenAR, DailyRunRate, BLANK())
 /// Beginning Accounts Receivable Balance at Start of Window
 Opening AR = 
 CALCULATE(
-    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    SUM(fact_ar_aging_monthly[open_balance]),
     FIRSTDATE(dim_date[calendar_date])
 )
 
@@ -382,7 +382,7 @@ CALCULATE(
 /// Ending Accounts Receivable Balance at End of Window
 Ending AR = 
 CALCULATE(
-    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    SUM(fact_ar_aging_monthly[open_balance]),
     LASTDATE(dim_date[calendar_date])
 )
 
@@ -390,7 +390,7 @@ CALCULATE(
 /// Ending Accounts Receivable Not Yet Due at End of Window
 Ending AR Not Due = 
 CALCULATE(
-    SUM(fact_ar_aging_monthly[open_balance_amount]),
+    SUM(fact_ar_aging_monthly[open_balance]),
     LASTDATE(dim_date[calendar_date]),
     fact_ar_aging_monthly[is_overdue] = 0
 )
@@ -417,3 +417,4 @@ Total Collectible Debt =
 /// Evaluates collection performance relative to available collectible debt. Target: 85.0% - 92.0%.
 Collection Efficiency Index (CEI) = 
 DIVIDE([Calculated Collections], [Total Collectible Debt], 0)
+

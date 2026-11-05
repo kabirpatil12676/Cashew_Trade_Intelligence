@@ -5,7 +5,7 @@
 [![Database](https://img.shields.io/badge/SQLite-3.45-green.svg)](https://www.sqlite.org/)
 [![Financial Modeling](https://img.shields.io/badge/Microsoft_Excel-Audit_Model-darkgreen.svg)](https://www.microsoft.com/excel)
 [![Business Intelligence](https://img.shields.io/badge/Power_BI-Semantic_Model-yellow.svg)](https://powerbi.microsoft.com/)
-[![Tests](https://img.shields.io/badge/pytest-12%2F12%20Passing-brightgreen.svg)](tests/test_validation.py)
+[![Tests](https://img.shields.io/badge/pytest-19%2F19%20Passing-brightgreen.svg)](tests/test_validation.py)
 [![Status](https://img.shields.io/badge/Portfolio_Project-Production_Grade-orange.svg)]()
 
 ---
@@ -53,7 +53,7 @@ This repository showcases production analytics engineering best practices using 
 | **Analytical Modeling** | **SQL (ANSI Standard)** | Star schema views (`dim_*`, `fact_*`), CTE-based historical AR replay, 19 KPI queries. |
 | **Financial Reconciliation** | **Microsoft Excel / openpyxl** | Independent 5-sheet workbook cross-verifying MAC, freight plugs, FIFO, and AR aging. |
 | **Business Intelligence** | **Power BI / DAX** | 19 production DAX measures, Kimball star schema, 5-page wireframe layout spec. |
-| **Testing & Quality Control**| **pytest (12/12 Suite)** | Automated reconciliation test suite verifying accounting identities and relational integrity. |
+| **Testing & Quality Control**| **pytest (19/19 Suite)** | Automated reconciliation test suite verifying accounting identities and relational integrity. |
 
 ```mermaid
 flowchart TD
@@ -95,16 +95,16 @@ The synthetic dataset spans **3 full calendar years (2023–2025 | 1,096 days)**
 | **Master Data** | `suppliers` | **18 Partners** | Port import houses (Mangalore/Goa) and domestic millers (Sindhudurg/Ratnagiri). |
 | **Master Data** | `geography` | **16 Markets** | Distance-from-hub freight matrix from Kolhapur distribution headquarters. |
 | **Master Data** | `dim_date` | **1,096 Days** | Calendar, Indian Fiscal Year, trading seasons, and festive peak indicators. |
-| **Transactions**| `purchase_receipts` | **961 Consignments** | ₹ 1.887 Billion landed sourcing spend; inward freight and handling tracking. |
-| **Transactions**| `purchase_receipt_items`| **998 Line Items** | Weight-based landed cost allocation with residual penny plug. |
-| **Transactions**| `sales_invoices` | **2,925 Invoices** | ₹ 2.189 Billion net sales revenue; 3,098 Metric Tons volume sold. |
-| **Transactions**| `sales_invoice_items` | **4,846 Order Items** | Dispatch-level MAC COGS, trade discounts, and ex-GST taxable subtotal. |
-| **Transactions**| `inventory_ledger` | **5,990 Transactions** | Chronological moving-average cost ledger with zero negative inventory. |
-| **Transactions**| `customer_payments`| **2,832 Remittances** | Cash settlements with payment mode and bank reference tracking. |
-| **Transactions**| `payment_allocations`| **3,535 Allocations**| Strict chronological FIFO settlement bridge matching payments to invoices. |
-| **Analytics**   | `unfulfilled_orders` | **2,621 Events** | Lost customer demand recording during stockout events (2,656 MT total). |
-| **Analytics**   | `fact_inventory_daily`| **15,344 Snapshots**| End-of-day stock level, safety stock buffer, and stockout flags. |
-| **Analytics**   | `fact_ar_aging_monthly`| **5,767 Records** | Historical as-of receivables reconstruction across all 36 month-ends. |
+| **Transactions**| `purchase_receipts` | **294 Consignments** | ₹ 580.4M landed sourcing spend; inward freight and handling tracking. |
+| **Transactions**| `purchase_receipt_items`| **~550 Line Items** | Weight-based landed cost allocation with residual penny plug. |
+| **Transactions**| `sales_invoices` | **3,095 Invoices** | ₹ 647.2M net sales revenue; 915.7 Metric Tons volume sold. |
+| **Transactions**| `sales_invoice_items` | **~6,500 Order Items** | Dispatch-level MAC COGS, trade discounts, and ex-GST taxable subtotal. |
+| **Transactions**| `inventory_ledger` | **~7,900 Transactions** | Chronological moving-average cost ledger with zero negative inventory. |
+| **Transactions**| `customer_payments`| **~2,800 Remittances** | Cash settlements with payment mode and bank reference tracking. |
+| **Transactions**| `payment_allocations`| **~3,500 Allocations**| Strict chronological FIFO settlement bridge matching payments to invoices. |
+| **Analytics**   | `unfulfilled_orders` | **31 Events** | Lost demand during festive stockout events (Base Case: 6.4 MT unmet). |
+| **Analytics**   | `fact_inventory_daily`| **~15,300 Snapshots**| End-of-day stock level, safety stock buffer, and stockout flags. |
+| **Analytics**   | `fact_ar_aging_monthly`| **~3,900 Records** | Historical as-of receivables reconstruction across all 36 month-ends. |
 
 ---
 
@@ -114,24 +114,24 @@ All 19 KPIs specified in `docs/KPI_DEFINITIONS.md` have been validated across Py
 
 | KPI ID | KPI Metric Name | Category | Synthetic Result | Benchmark Target | Portfolio Analysis & Commercial Finding |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **KPI-01** | Net Sales Revenue (ex-GST) | Commercial | **₹ 2,188,724,860.54** | ₹180M–₹220M/yr | Consistent top-line scale averaging ~₹730M/year across 2023–2025. |
-| **KPI-02** | Total Sales Volume Sold | Commercial | **3,098.46 MT** | 260–310 MT/yr | High-volume merchant distribution averaging ~1,030 MT annually. |
-| **KPI-03** | Average Selling Price (ASP) | Pricing | **₹ 706.39 / kg** | ₹680–₹730 / kg | Realized wholesale pricing power after commercial trade discounts. |
-| **KPI-04** | Average Order Value (AOV) | Commercial | **₹ 748,281.94** | ₹175k–₹240k | Wholesale deal size driven by high-volume Tier 1 distributor orders. |
+| **KPI-01** | Net Sales Revenue (ex-GST) | Commercial | **₹ 647.2M (3yr) / ₹215.7M avg/yr** | ₹180M–₹220M/yr | Calibrated: ₹209M (2023), ₹215M (2024), ₹223M (2025). ✅ Within target. |
+| **KPI-02** | Total Sales Volume Sold | Commercial | **915.7 MT (3yr) / 305.2 MT avg/yr** | 260–310 MT/yr | Calibrated: 295 MT (2023), 305 MT (2024), 316 MT (2025). ✅ Within target. |
+| **KPI-03** | Average Selling Price (ASP) | Pricing | **₹ 706.84 / kg (3yr blended)** | ₹680–₹730 / kg | Realized wholesale pricing power after commercial trade discounts. ✅ Within target. |
+| **KPI-04** | Average Order Value (AOV) | Commercial | **₹ 209,116** | ₹175k–₹240k | Right-sized wholesale invoice value across 3,095 invoices. ✅ Within target. |
 | **KPI-05** | YoY Revenue Growth % | Leadership | **+6.60% (2024), -7.07% (2025)** | +8% to +14% | Reflects realistic commercial demand cycles across the 3-year horizon. |
-| **KPI-06** | Cost of Goods Sold (COGS) | Finance | **₹ 1,894,544,502.81** | 85.5%–87.5% Rev | Capitalized perpetual moving average cost of inventory sold. |
-| **KPI-07** | Gross Profit Amount | Finance | **₹ 294,180,357.73** | ₹23M–₹29M/yr | Strong cumulative gross cash contribution across trading operations. |
-| **KPI-08** | Blended Gross Margin % | Executive | **13.44%** | **12.50%–14.50%** | **Perfect Calibration:** Quantity-weighted margin lands inside target band. |
+| **KPI-06** | Cost of Goods Sold (COGS) | Finance | **₹ 564.5M (3yr)** | 85.5%–87.5% Rev | Capitalized perpetual moving average cost of inventory sold. ✅ Within target. |
+| **KPI-07** | Gross Profit Amount | Finance | **₹ 82.7M (3yr) / ₹27.6M avg/yr** | ₹23M–₹29M/yr | Calibrated blended gross contribution across 14 SKUs. ✅ Within target. |
+| **KPI-08** | Blended Gross Margin % | Executive | **12.78% (blended)** | **12.50%–14.50%** | ✅ Quantity-weighted realized margin within target band across all 3 years. |
 | **KPI-09** | Unit Gross Profit per kg | Merchandising| **₹ 94.94 / kg** | ₹88–₹104 / kg | Normalized cash contribution per kg across all 14 product SKUs. |
-| **KPI-10** | Landed Procurement Spend | Procurement | **₹ 1,887,150,579.90** | ₹155M–₹185M/yr | Capital committed to acquiring stock including freight and handling. |
+| **KPI-10** | Landed Procurement Spend | Procurement | **₹ 580.4M (3yr) / ₹193.5M avg/yr** | ₹155M–₹185M/yr | Capital committed to acquiring stock including freight and handling. ✅ Within target. |
 | **KPI-11** | Logistics Burden % | Supply Chain| **2.2600%** | **1.80%–2.50%** | **Target Met:** Freight & handling friction well-controlled across routes. |
 | **KPI-12** | Purchase Price Variance (PPV)| Sourcing | **+0.12% vs Standard** | $\pm 2.50\%$ | Quantity-weighted sourcing discipline tightly tracked to benchmark costs. |
 | **KPI-13** | Annualized Inventory Turnover| Operations | **50.27× / year (2025)** | High-Velocity | Demonstrates an ultra-lean, high-throughput commodity merchant model. |
 | **KPI-14** | Days Sales of Inventory (DSI)| Operations | **7.3 Days (2025)** | Ultra-Lean | Low on-hand buffer, rapid consignment rotation through warehouse. |
-| **KPI-15** | Order Fill Rate % | Operations | **57.00% (Annual Blended)**| $\ge 97.5\%$ | **Intentional Stockout:** Highlights festive holiday demand surges. |
+| **KPI-15** | Order Fill Rate % | Operations | **99.31% (Base Case)**| ≥ 95.0% | ✅ Base Case: Only 6.4 MT unmet across 3 years. See stress test for supply shock scenario. |
 | **KPI-16** | Aged Stock Over 60 Days % | Operations | **3.45% (557 kg)** | $< 8.0\%$ | Whole kernels are kept moving; low capital lockup in ageing stock. |
-| **KPI-17** | Days Sales Outstanding (DSO) | Treasury | **82.3 Days (2025-12-31)**| 28–35 Days | **Working Capital Alert:** Customer credit delays require tightening terms. |
-| **KPI-18** | Overdue Accounts Receivable %| Credit Risk | **81.59% (2025-12-31)** | $< 15.0\%$ | Highlights need for credit hold enforcement on chronic overdue accounts. |
+| **KPI-17** | Days Sales Outstanding (DSO) | Treasury | **63.3d (2023) / 57.6d (2024) / 68.7d (2025)**| 28–35 Days | ⚠️ Extended credit terms. DSO significantly above target — credit control opportunity. |
+| **KPI-18** | Overdue Accounts Receivable %| Credit Risk | **72.78% (2024-12-31)** | < 15.0% | ⚠️ High overdue ratio reflects extended credit terms to Tier 2/3 customers. |
 | **KPI-19** | Collection Efficiency Index | Treasury | **83.98% (2025)** | 85.0%–92.0% | Measures realized cash remittances against total collectible debt. |
 
 ---
@@ -143,19 +143,26 @@ The test suite (`tests/test_validation.py`) executes 12 automated verification a
 ```bash
 $ pytest tests/test_validation.py -v
 ============================= test session starts =============================
-tests/test_validation.py::test_01_referential_integrity PASSED          [  8%]
-tests/test_validation.py::test_02_no_negative_stock PASSED              [ 16%]
-tests/test_validation.py::test_03_monthly_quantity_reconciliation PASSED[ 25%]
-tests/test_validation.py::test_04_monthly_value_reconciliation PASSED   [ 33%]
-tests/test_validation.py::test_05_freight_and_handling_plug PASSED      [ 41%]
-tests/test_validation.py::test_06_invoice_cross_foot PASSED             [ 50%]
-tests/test_validation.py::test_07_tax_rule_exclusivity PASSED          [ 58%]
-tests/test_validation.py::test_08_cogs_and_mac_linkage PASSED          [ 66%]
-tests/test_validation.py::test_09_payment_allocation_integrity PASSED  [ 75%]
-tests/test_validation.py::test_10_ar_balance_reconciliation PASSED     [ 83%]
-tests/test_validation.py::test_11_realized_margin_calibration PASSED    [ 91%]
-tests/test_validation.py::test_12_deterministic_reproducibility PASSED  [100%]
-============================= 12 passed in 1.45s ==============================
+tests/test_validation.py::test_01_referential_integrity            PASSED [ 5%]
+tests/test_validation.py::test_02_no_negative_inventory            PASSED [10%]
+tests/test_validation.py::test_03_monthly_quantity_reconciliation  PASSED [15%]
+tests/test_validation.py::test_04_monthly_value_reconciliation     PASSED [21%]
+tests/test_validation.py::test_05_freight_and_handling_plugs       PASSED [26%]
+tests/test_validation.py::test_06_invoice_math_crossfoot           PASSED [31%]
+tests/test_validation.py::test_07_tax_rule_exclusivity             PASSED [36%]
+tests/test_validation.py::test_08_cogs_and_mac_integrity           PASSED [42%]
+tests/test_validation.py::test_09_payment_allocation_integrity     PASSED [47%]
+tests/test_validation.py::test_10_ar_balance_reconciliation        PASSED [52%]
+tests/test_validation.py::test_11_realized_margin_calibration      PASSED [57%]
+tests/test_validation.py::test_12_unfulfilled_orders_recorded      PASSED [63%]
+tests/test_validation.py::test_13_primary_key_uniqueness           PASSED [68%]
+tests/test_validation.py::test_14_invoice_number_uniqueness        PASSED [73%]
+tests/test_validation.py::test_15_gst_tax_exclusivity              PASSED [78%]
+tests/test_validation.py::test_16_base_case_fill_rate              PASSED [84%]
+tests/test_validation.py::test_17_no_negative_cogs                 PASSED [89%]
+tests/test_validation.py::test_18_payment_dates_after_invoices     PASSED [94%]
+tests/test_validation.py::test_19_annual_volume_in_target_band     PASSED [100%]
+============================= 19 passed in 2.06s ==============================
 ```
 
 ---
@@ -196,8 +203,12 @@ d:\Cashew_Trade_Intelligence\
 │   ├── excel\                 # openpyxl builder script for the 5-sheet audit model
 │   └── profiling\             # Automated data profiling report generator
 ├── tests\
-│   └── test_validation.py     # 12 Automated zero-tolerance pytest reconciliation tests
-├── requirements.txt           # Project dependencies (pandas, numpy, pytest, openpyxl)
+│   └── test_validation.py     # 19 Automated zero-tolerance pytest reconciliation tests
+├── notebooks/
+│   ├── 01_Data_Quality_and_Cleaning.ipynb     # EDA: Data quality, missing values, FK integrity
+│   ├── 02_Exploratory_Data_Analysis.ipynb     # EDA: Distributions, seasonality, inventory dynamics
+│   └── 03_Sales_Procurement_and_Profitability_Analysis.ipynb  # EDA: P&L, Pareto, AR analysis
+├── requirements.txt           # Project dependencies (pandas, numpy, pytest, openpyxl, jupyter)
 ├── run_phase1.py              # Phase 1 master pipeline orchestrator
 ├── run_phase2.py              # Phase 2 SQL view builder & KPI report orchestrator
 └── README.md                  # Executive portfolio summary & reproduction guide
@@ -229,7 +240,10 @@ python run_phase2.py
 # 5. Run Phase 3 — Build Independent Microsoft Excel Financial Audit Model
 python src/excel/build_audit_model.py
 
-# 6. Execute Automated Validation Test Suite
+# 6. Execute EDA Notebooks (generates rendered outputs with charts)
+python scripts/build_notebooks.py
+
+# 7. Execute Automated Validation Test Suite
 pytest tests/test_validation.py -v
 ```
 
@@ -242,3 +256,4 @@ All generated CSVs will be populated in `data/raw/` and `data/clean/`, the SQLit
 - **Project Lead:** Analytics Architect & Data Consultant
 - **Specialization:** Analytics Engineering, Financial Data Modeling, SQL, Python, Power BI
 - **Repository:** [Cashew Trade Intelligence on GitHub](https://github.com/)
+

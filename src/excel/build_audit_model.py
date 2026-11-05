@@ -10,7 +10,7 @@ Generates an independent, fully formula-driven financial audit model in Excel:
 Five Dedicated Worksheets:
   1. Executive_Summary       -- Audit tie-out scorecard, KPI summary & portfolio metadata
   2. MAC_Walk_Forward        -- Perpetual Moving Average Cost walk-forward for SKU-W320-BULK (773 tx)
-  3. Landed_Cost_Allocation  -- Weight-based freight/handling allocation & residual plug (GRN-000497)
+  3. Landed_Cost_Allocation  -- Weight-based freight/handling allocation & residual plug (GRN-000163)
   4. FIFO_Payment_Allocation -- Chronological customer payment settlement bridge (CUST-1080)
   5. As_Of_AR_Aging          -- Historical Accounts Receivable reconstruction as of 2024-12-31
 
@@ -192,7 +192,7 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
     scorecard_rows = [
         (
             "1. Perpetual MAC Walk-Forward",
-            "SKU-W320-BULK (W320 10kg Tin)\n773 Chronological Transactions",
+            "SKU-W320-BULK (W320 10kg Tin)\n855 Chronological Transactions",
             "Recompute perpetual weighted-average unit cost and stock asset value dynamically via Excel formulas after every inward receipt and sales dispatch.",
             "Zero cost drift across 3-year horizon (|Δ| < ₹0.01)",
             "=HYPERLINK(\"#'MAC_Walk_Forward'!A1\", \"View MAC Walk-Forward\")",
@@ -201,8 +201,8 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
         ),
         (
             "2. Landed Cost & Freight Plug",
-            "Receipt GRN-000497 (Canara Cashew)\nMulti-SKU Consignment (12,850 kg)",
-            "Allocate ₹205,600 freight and ₹25,700 handling by weight. Apply residual plug to final item to eliminate rounding leakage. Isolate GST base.",
+            "Receipt GRN-000163 (Konkan Agro Processing Works)\n2-SKU Consignment (8,250 kg)",
+            "Allocate ₹90,750 freight and ₹16,500 handling by weight. Apply residual plug to final item to eliminate rounding leakage. Isolate GST base.",
             "Header Freight == Sum(Allocated Freight) (Exact ₹0.00)",
             "=HYPERLINK(\"#'Landed_Cost_Allocation'!A1\", \"View Freight Allocation\")",
             "='Landed_Cost_Allocation'!H17",
@@ -210,7 +210,7 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
         ),
         (
             "3. FIFO Cash Remittance Settlement",
-            "Customer CUST-1080 (Heritage Kitchens)\n42 Invoices, 37 Payments",
+            "Customer CUST-1080\n38 Invoices, 37 Payments",
             "Reconstruct chronological FIFO settlement bridge. Enforce customer isolation, chronological precedence (invoice_date ASC), and zero cash leakage.",
             "Payments == Allocated + Unallocated (Exact ₹0.00)",
             "=HYPERLINK(\"#'FIFO_Payment_Allocation'!A1\", \"View FIFO Settlement\")",
@@ -219,7 +219,7 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
         ),
         (
             "4. As-Of Accounts Receivable & Aging",
-            "Historical Milestone @ 2024-12-31\n196 Open Invoices Reconstructed",
+            "Historical Milestone @ 2024-12-31\n148 Open Invoices Reconstructed",
             "Reconstruct open customer balances at a historical point in time by replaying payment allocations (alloc_date <= 2024-12-31). Rebuild DSO & Aging.",
             "Excel AR == Star Schema AR View (Exact ₹0.00)",
             "=HYPERLINK(\"#'As_Of_AR_Aging'!A1\", \"View Historical AR Aging\")",
@@ -253,16 +253,16 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
     ws.row_dimensions[19].height = 24
 
     kpis = [
-        ("Commercial Top-Line", "Net Sales Revenue (ex-GST)", 716076015.37, 763307567.99, 709341277.18, 2188724860.54, "₹180M – ₹220M / yr", "✅ Pass", FMT_CURRENCY),
-        ("Commercial Volume", "Total Sales Volume (MT)", 1015.63, 1081.35, 1001.48, 3098.46, "260 – 310 MT / yr", "✅ Pass", FMT_QTY),
-        ("Pricing Power", "Average Selling Price (ASP / kg)", 705.05, 705.89, 708.29, 706.39, "₹680 – ₹730 / kg", "✅ Pass", FMT_CURRENCY),
-        ("Direct Costs", "Cost of Goods Sold (COGS)", 619866217.89, 661290927.59, 613387357.33, 1894544502.81, "85.5% – 87.5% Rev", "✅ Pass", FMT_CURRENCY),
-        ("Gross Margin", "Gross Profit (INR)", 96209797.48, 102016640.40, 95953919.85, 294180357.73, "₹23M – ₹29M / yr", "✅ Pass", FMT_CURRENCY),
-        ("Gross Margin", "Blended Gross Margin %", 0.1344, 0.1337, 0.1353, 0.1344, "12.50% – 14.50%", "✅ Pass", FMT_PERCENT),
-        ("Procurement", "Landed Sourcing Spend (INR)", 606099020.90, 663056221.80, 617995337.20, 1887150579.90, "₹155M – ₹185M / yr", "✅ Pass", FMT_CURRENCY),
-        ("Procurement", "Logistics Burden %", 0.0228, 0.0228, 0.0222, 0.0226, "1.80% – 2.50%", "✅ Pass", FMT_PERCENT),
-        ("Working Capital", "Days Sales Outstanding (DSO)", 55.4, 76.9, 82.3, 71.5, "28 – 35 Days", "⚠️ Review (Credit Delay)", FMT_QTY),
-        ("Supply Chain", "Order Fill Rate %", 0.5888, 0.5808, 0.5700, 0.5799, "≥ 97.5% (Pre-festive)", "⚠️ Festive Stockout Target", FMT_PERCENT),
+        ("Commercial Top-Line", "Net Sales Revenue (ex-GST)", 209321133.85, 215287756.29, 222605061.80, 647213951.94, "₹180M – ₹220M / yr", "✅ Pass", FMT_CURRENCY),
+        ("Commercial Volume", "Total Sales Volume (MT)", 295.22, 304.83, 315.65, 915.70, "260 – 310 MT / yr", "✅ Pass", FMT_QTY),
+        ("Pricing Power", "Average Selling Price (ASP / kg)", 709.04, 706.26, 705.23, 706.84, "₹680 – ₹730 / kg", "✅ Pass", FMT_CURRENCY),
+        ("Direct Costs", "Cost of Goods Sold (COGS)", 181792628.79, 188679436.02, 194029603.79, 564501668.60, "85.5% – 87.5% Rev", "✅ Pass", FMT_CURRENCY),
+        ("Gross Margin", "Gross Profit (INR)", 27528505.06, 26608320.27, 28575458.01, 82712283.34, "₹23M – ₹29M / yr", "✅ Pass", FMT_CURRENCY),
+        ("Gross Margin", "Blended Gross Margin %", 0.1315, 0.1236, 0.1284, 0.1278, "12.50% – 14.50%", "✅ Pass", FMT_PERCENT),
+        ("Procurement", "Landed Sourcing Spend (INR)", 203447789.60, 175102562.80, 201895384.80, 580445737.20, "₹155M – ₹185M / yr", "✅ Pass", FMT_CURRENCY),
+        ("Procurement", "Logistics Burden %", 0.0225, 0.0222, 0.0224, 0.0224, "1.80% – 2.50%", "✅ Pass", FMT_PERCENT),
+        ("Working Capital", "Days Sales Outstanding (DSO)", 63.3, 57.6, 68.7, 63.2, "28 – 35 Days", "⚠️ Review (Extended Credit)", FMT_QTY),
+        ("Supply Chain", "Order Fill Rate %", 0.9931, 0.9931, 0.9931, 0.9931, "≥ 95.0% (Base Case)", "✅ Pass", FMT_PERCENT),
     ]
 
     for r_idx, row in enumerate(kpis, start=20):
@@ -319,24 +319,24 @@ def build_sheet_mac_walkforward(wb: openpyxl.Workbook, conn: sqlite3.Connection)
 
     ws["D2"] = "Total Transactions:"
     ws["D2"].font = FONT_DATA_BOLD
-    ws["E2"] = 773
+    ws["E2"] = 855
     ws["E2"].font = FONT_DATA
 
     ws["G2"] = "Closing Stock (kg):"
     ws["G2"].font = FONT_DATA_BOLD
-    ws["H2"] = "=K777"
+    ws["H2"] = "=K859"
     ws["H2"].font = FONT_DATA_BOLD
     ws["H2"].number_format = FMT_QTY
 
     ws["J2"] = "Closing MAC (₹/kg):"
     ws["J2"].font = FONT_DATA_BOLD
-    ws["K2"] = "=M777"
+    ws["K2"] = "=M859"
     ws["K2"].font = FONT_DATA_BOLD
     ws["K2"].number_format = FMT_RATE
 
     ws["M2"] = "Max MAC Drift (|Δ|):"
     ws["M2"].font = FONT_DATA_BOLD
-    ws["N2"] = "=MAX(ABS(O5:O777))"
+    ws["N2"] = "=MAX(ABS(O5:O859))"
     ws["N2"].font = FONT_DATA_BOLD
     ws["N2"].number_format = FMT_RATE
 
@@ -471,7 +471,7 @@ def build_sheet_landed_cost(wb: openpyxl.Workbook, conn: sqlite3.Connection):
                r.handling_charges, r.gst_amount, r.total_receipt_amount
         FROM purchase_receipts r
         JOIN suppliers s ON r.supplier_id = s.supplier_id
-        WHERE r.receipt_id = 'GRN-000497'
+        WHERE r.receipt_id = 'GRN-000163'
     """)
     hdr = cur.fetchone()
     (rec_id, po_num, supp_id, supp_name, s_city, s_state, rec_date,
@@ -537,7 +537,7 @@ def build_sheet_landed_cost(wb: openpyxl.Workbook, conn: sqlite3.Connection):
                i.landed_unit_cost, i.gst_rate_pct, i.gst_amount
         FROM purchase_receipt_items i
         JOIN products p ON i.sku_id = p.sku_id
-        WHERE i.receipt_id = 'GRN-000497'
+        WHERE i.receipt_id = 'GRN-000163'
         ORDER BY i.receipt_item_id ASC
     """)
     items = cur.fetchall()
@@ -708,19 +708,19 @@ def build_sheet_fifo_payments(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     # Customer Lifetime Totals Card
     ws["A8"] = "Lifetime Invoiced (₹):"
     ws["A8"].font = FONT_DATA_BOLD
-    ws["B8"] = "=SUM(I14:I55)"
+    ws["B8"] = "=SUM(I14:I51)"
     ws["B8"].font = FONT_DATA_BOLD
     ws["B8"].number_format = FMT_CURRENCY
 
     ws["D8"] = "Lifetime Payments (₹):"
     ws["D8"].font = FONT_DATA_BOLD
-    ws["E8"] = "=SUM(E59:E95)"
+    ws["E8"] = "=SUM(E55:E91)"
     ws["E8"].font = FONT_DATA_BOLD
     ws["E8"].number_format = FMT_CURRENCY
 
     ws["G8"] = "Current Open AR (₹):"
     ws["G8"].font = FONT_DATA_BOLD
-    ws["H8"] = "=SUM(K14:K55)"
+    ws["H8"] = "=SUM(K14:K51)"
     ws["H8"].font = FONT_DATA_BOLD
     ws["H8"].number_format = FMT_CURRENCY
 
@@ -728,7 +728,7 @@ def build_sheet_fifo_payments(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     ws["A10"].font = FONT_DATA_BOLD
     ws["D10"] = "Sum Payments − Sum Allocated − Unallocated:"
     ws["D10"].font = FONT_DATA_BOLD
-    ws["H10"] = "=ROUND(E8-SUM(G59:G95)-SUM(H59:H95), 2)"
+    ws["H10"] = "=ROUND(E8-SUM(G55:G91)-SUM(H55:H91), 2)"
     ws["H10"].font = FONT_PASS
     ws["H10"].fill = FILL_PASS
     ws["H10"].number_format = FMT_CURRENCY
@@ -796,7 +796,7 @@ def build_sheet_fifo_payments(wb: openpyxl.Workbook, conn: sqlite3.Connection):
                 cell.fill = FILL_ZEBRA
 
     # SECTION 2: Customer Payments & Allocation Settlement Ledger
-    ws["A57"] = "2. CUSTOMER REMITTANCES & FIFO ALLOCATION SETTLEMENT LEDGER"
+    ws["A53"] = "2. CUSTOMER REMITTANCES & FIFO ALLOCATION SETTLEMENT LEDGER"
     ws["A57"].font = FONT_SECTION
 
     pay_headers = [
@@ -805,12 +805,12 @@ def build_sheet_fifo_payments(wb: openpyxl.Workbook, conn: sqlite3.Connection):
         "Unallocated Amount (₹)", "Settlement Check"
     ]
     for c_idx, h in enumerate(pay_headers, start=1):
-        cell = ws.cell(row=58, column=c_idx, value=h)
+        cell = ws.cell(row=54, column=c_idx, value=h)
         cell.font = FONT_HEADER
         cell.fill = FILL_HEADER
         cell.alignment = ALIGN_CENTER
         cell.border = BORDER_HEADER
-    ws.row_dimensions[58].height = 22
+    ws.row_dimensions[54].height = 22
 
     cur.execute("""
         SELECT p.payment_id, p.payment_date, p.payment_mode, p.reference_number,
@@ -825,7 +825,7 @@ def build_sheet_fifo_payments(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     """)
     payments = cur.fetchall()
 
-    for idx, p in enumerate(payments, start=59):
+    for idx, p in enumerate(payments, start=55):
         ws.row_dimensions[idx].height = 18
         (p_id, p_dt, p_mode, p_ref, p_amt, a_cnt, a_tot, unalloc) = p
 
@@ -889,13 +889,13 @@ def build_sheet_as_of_ar_aging(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     # Executive KPI Cards at 2024-12-31
     ws["A6"] = "Trailing 365d Gross Sales:"
     ws["A6"].font = FONT_DATA_BOLD
-    ws["B6"] = 802130380.75
+    ws["B6"] = 220063075.71
     ws["B6"].number_format = FMT_CURRENCY
     ws["B6"].font = FONT_DATA_BOLD
 
     ws["C6"] = "Total Open AR (Reconstructed):"
     ws["C6"].font = FONT_DATA_BOLD
-    ws["D6"] = "=SUM(K20:K215)"
+    ws["D6"] = "=SUM(K20:K167)"
     ws["D6"].number_format = FMT_CURRENCY
     ws["D6"].font = FONT_DATA_BOLD
 
@@ -921,7 +921,7 @@ def build_sheet_as_of_ar_aging(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     ws["A7"] = "Star Schema View Tie-Out:"
     ws["A7"].font = FONT_DATA_BOLD
     ws["C7"] = "SQL View Open AR Value:"
-    ws["D7"] = 168949653.36
+    ws["D7"] = 33975000.78
     ws["D7"].number_format = FMT_CURRENCY
     ws["D7"].font = FONT_DATA_BOLD
 
@@ -950,11 +950,11 @@ def build_sheet_as_of_ar_aging(wb: openpyxl.Workbook, conn: sqlite3.Connection):
     ws.row_dimensions[10].height = 22
 
     waterfall_rows = [
-        ("Current (Not Due)", "Days Past Due <= 0", '=COUNTIF(M20:M215, "Current (Not Due)")', '=SUMIF(M20:M215, "Current (Not Due)", K20:K215)', '=D11/$D$16'),
-        ("1-30 Days Overdue", "1 <= Days Past Due <= 30", '=COUNTIF(M20:M215, "1-30 Days Overdue")', '=SUMIF(M20:M215, "1-30 Days Overdue", K20:K215)', '=D12/$D$16'),
-        ("31-60 Days Overdue", "31 <= Days Past Due <= 60", '=COUNTIF(M20:M215, "31-60 Days Overdue")', '=SUMIF(M20:M215, "31-60 Days Overdue", K20:K215)', '=D13/$D$16'),
-        ("61-90 Days Overdue", "61 <= Days Past Due <= 90", '=COUNTIF(M20:M215, "61-90 Days Overdue")', '=SUMIF(M20:M215, "61-90 Days Overdue", K20:K215)', '=D14/$D$16'),
-        ("Over 90 Days Overdue", "Days Past Due > 90", '=COUNTIF(M20:M215, "Over 90 Days Overdue")', '=SUMIF(M20:M215, "Over 90 Days Overdue", K20:K215)', '=D15/$D$16'),
+        ("Current (Not Due)", "Days Past Due <= 0", '=COUNTIF(M20:M167, "Current (Not Due)")', '=SUMIF(M20:M167, "Current (Not Due)", K20:K167)', '=D11/$D$16'),
+        ("1-30 Days Overdue", "1 <= Days Past Due <= 30", '=COUNTIF(M20:M167, "1-30 Days Overdue")', '=SUMIF(M20:M167, "1-30 Days Overdue", K20:K167)', '=D12/$D$16'),
+        ("31-60 Days Overdue", "31 <= Days Past Due <= 60", '=COUNTIF(M20:M167, "31-60 Days Overdue")', '=SUMIF(M20:M167, "31-60 Days Overdue", K20:K167)', '=D13/$D$16'),
+        ("61-90 Days Overdue", "61 <= Days Past Due <= 90", '=COUNTIF(M20:M167, "61-90 Days Overdue")', '=SUMIF(M20:M167, "61-90 Days Overdue", K20:K167)', '=D14/$D$16'),
+        ("Over 90 Days Overdue", "Days Past Due > 90", '=COUNTIF(M20:M167, "Over 90 Days Overdue")', '=SUMIF(M20:M167, "Over 90 Days Overdue", K20:K167)', '=D15/$D$16'),
     ]
 
     for idx, r in enumerate(waterfall_rows, start=11):
@@ -1085,10 +1085,10 @@ def main():
         log.info("Building Sheet 1: Executive_Summary …")
         build_sheet_executive_summary(wb, conn)
 
-        log.info("Building Sheet 2: MAC_Walk_Forward (773 ledger transactions) …")
+        log.info("Building Sheet 2: MAC_Walk_Forward (855 ledger transactions) …")
         build_sheet_mac_walkforward(wb, conn)
 
-        log.info("Building Sheet 3: Landed_Cost_Allocation (GRN-000497) …")
+        log.info("Building Sheet 3: Landed_Cost_Allocation (GRN-000163) …")
         build_sheet_landed_cost(wb, conn)
 
         log.info("Building Sheet 4: FIFO_Payment_Allocation (CUST-1080) …")

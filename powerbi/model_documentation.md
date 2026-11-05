@@ -242,3 +242,4 @@ To maximize Power BI report responsiveness and minimize file footprint:
 2. **Proper Data Typing:** Ensure currency and financial amounts are typed as `Fixed Decimal Number` (`Currency` in Power BI), which uses 64-bit integer storage with 4 decimal places, consuming 50% less memory than floating-point `Decimal Number`.
 3. **Integer Surrogate Keys:** Date relationships connect on integer `date_key` (`YYYYMMDD`) or native `Date` types rather than formatted strings (`YYYY-MM-DD`).
 4. **Column Encoding Optimization:** Low-cardinality descriptive columns (`grade_band`, `customer_tier`, `channel_group`, `aging_bucket`) leverage dictionary compression with minimal memory consumption.
+

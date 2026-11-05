@@ -321,3 +321,4 @@
    - `TT_Customer_Aging`: Hovering over a delinquent customer surfaces an open invoice age breakdown and payment terms compliance status.
 4. **Mobile Layout Optimization:**
    - Responsive single-column vertical layout configured for Power BI Mobile app viewing across executive phones and tablets.
+

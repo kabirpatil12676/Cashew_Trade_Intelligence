@@ -13,18 +13,18 @@
 
 | Analytical Dimension | Core Metric | Value | Business Benchmark / Status |
 | :--- | :--- | :---: | :---: |
-| **Top-Line Revenue** | Net Sales Revenue (ex-GST) | **₹ 2,188,724,860.54** | Target: ₹ 180M – ₹ 220M (On Target) |
-| **Sales Tonnage** | Total Physical Sales Volume | **3,098.46 MT** (3,098,459 kg) | Target: 260 – 310 MT / yr |
-| **Average Selling Price** | Blended Realized ASP | **₹ 706.39 / kg** | Target: ₹ 680 – ₹ 730 / kg |
-| **Average Order Value** | Average Order Size (AOV) | **₹ 748,282.00** | Target: ₹ 175k – ₹ 240k |
-| **Gross Profit** | Trading Gross Profit | **₹ 294,180,357.73** | Target: ₹ 23M – ₹ 29M / yr |
-| **Gross Margin %** | Blended Realized Gross Margin | **13.44%** | Target Band: **12.50% – 14.50%** (Calibrated) |
-| **Procurement Spend** | Total Landed Procurement | **₹ 1,887,150,579.90** | Across 961 consignments |
-| **Logistics Burden** | Inward Freight & Handling Burden | **2.26%** | Target: 1.80% – 2.50% |
-| **Accounts Receivable** | Gross Invoiced Amount (with GST) | **₹ 2,300,713,561.61** | Statutory GST included |
-| **Cash Collections** | Settled Cash Remittances | **₹ 2,191,214,832.17** | Collection Rate: **95.24%** |
-| **Outstanding Debt** | Current Accounts Receivable | **₹ 109,498,729.44** | Validated to the paisa |
-| **Order Fill Rate** | Demand Fulfillment Rate | **53.84%** | Lost/Unmet Demand: **2656.39 MT** |
+| **Top-Line Revenue** | Net Sales Revenue (ex-GST) | **₹ 647,213,951.94** | Target: ₹ 180M – ₹ 220M (On Target) |
+| **Sales Tonnage** | Total Physical Sales Volume | **915.69 MT** (915,694 kg) | Target: 260 – 310 MT / yr |
+| **Average Selling Price** | Blended Realized ASP | **₹ 706.80 / kg** | Target: ₹ 680 – ₹ 730 / kg |
+| **Average Order Value** | Average Order Size (AOV) | **₹ 209,115.98** | Target: ₹ 175k – ₹ 240k |
+| **Gross Profit** | Trading Gross Profit | **₹ 82,712,283.34** | Target: ₹ 23M – ₹ 29M / yr |
+| **Gross Margin %** | Blended Realized Gross Margin | **12.78%** | Target Band: **12.50% – 14.50%** (Calibrated) |
+| **Procurement Spend** | Total Landed Procurement | **₹ 580,445,737.20** | Across 294 consignments |
+| **Logistics Burden** | Inward Freight & Handling Burden | **2.24%** | Target: 1.80% – 2.50% |
+| **Accounts Receivable** | Gross Invoiced Amount (with GST) | **₹ 680,176,504.27** | Statutory GST included |
+| **Cash Collections** | Settled Cash Remittances | **₹ 658,907,504.94** | Collection Rate: **96.87%** |
+| **Outstanding Debt** | Current Accounts Receivable | **₹ 21,268,999.33** | Validated to the paisa |
+| **Order Fill Rate** | Demand Fulfillment Rate | **99.31%** | Lost/Unmet Demand: **6.36 MT** |
 
 ---
 
@@ -37,15 +37,15 @@
 | `suppliers` | Cashew Mills & Import Houses | 18 | 15 | `supplier_id` |
 | `customers` | Wholesale Buyers & Credit Master | 85 | 19 | `customer_id` |
 | `dim_date` | Enterprise Analytical Date Calendar | 1,096 | 17 | `date_key` |
-| `purchase_receipts` | Inward Consignment Headers | 961 | 13 | `receipt_id` |
-| `purchase_receipt_items`| Inward Consignment Line Items | 998 | 12 | `receipt_item_id` |
-| `sales_invoices` | Sales Commercial Invoices | 2,925 | 18 | `invoice_id` |
-| `sales_invoice_items` | Sales Line Items & COGS | 4,846 | 14 | `invoice_item_id` |
-| `customer_payments` | Bank Remittances Received | 2,832 | 7 | `payment_id` |
-| `payment_allocations` | FIFO Settlement Bridge | 3,535 | 6 | `allocation_id` |
-| `inventory_ledger` | Immutable Movement Ledger | 5,990 | 14 | `entry_id` |
-| `inventory_layers` | FIFO Physical Batch Layers | 1,012 | 9 | `layer_id` |
-| `unfulfilled_orders` | Unmet Customer Demand | 2,621 | 8 | `unmet_id` |
+| `purchase_receipts` | Inward Consignment Headers | 294 | 13 | `receipt_id` |
+| `purchase_receipt_items`| Inward Consignment Line Items | 300 | 12 | `receipt_item_id` |
+| `sales_invoices` | Sales Commercial Invoices | 3,095 | 18 | `invoice_id` |
+| `sales_invoice_items` | Sales Line Items & COGS | 5,886 | 14 | `invoice_item_id` |
+| `customer_payments` | Bank Remittances Received | 2,937 | 7 | `payment_id` |
+| `payment_allocations` | FIFO Settlement Bridge | 3,723 | 6 | `allocation_id` |
+| `inventory_ledger` | Immutable Movement Ledger | 6,368 | 14 | `entry_id` |
+| `inventory_layers` | FIFO Physical Batch Layers | 314 | 9 | `layer_id` |
+| `unfulfilled_orders` | Unmet Customer Demand | 31 | 8 | `unmet_id` |
 | `fact_inventory_daily`| Daily SKU Stock Snapshots | 15,344 | 11 | `snapshot_id` |
 
 ---
@@ -54,20 +54,20 @@
 
 | Grade Code | Grade Category | Volume Sold (kg) | Net Revenue (INR) | Sales COGS (INR) | Gross Profit (INR) | Realized Margin % | ASP (₹/kg) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `W320` | Standard Whole | 551,007 | ₹ 412,943,066.43 | ₹ 354,261,835.14 | ₹ 58,681,231.29 | **14.21%** | ₹ 749.43 |
-| `JH` | Brokens & Splits | 566,981 | ₹ 365,074,815.57 | ₹ 324,403,683.70 | ₹ 40,671,131.87 | **11.14%** | ₹ 643.89 |
-| `W240` | Standard Whole | 433,798 | ₹ 363,198,974.30 | ₹ 308,862,299.46 | ₹ 54,336,674.84 | **14.96%** | ₹ 837.25 |
-| `W210` | Premium Whole | 235,815 | ₹ 224,255,195.84 | ₹ 185,841,600.86 | ₹ 38,413,594.98 | **17.13%** | ₹ 950.98 |
-| `LWP` | Brokens & Splits | 350,017 | ₹ 211,432,416.91 | ₹ 188,557,278.53 | ₹ 22,875,138.38 | **10.82%** | ₹ 604.06 |
-| `SWP` | Brokens & Splits | 294,069 | ₹ 158,200,278.27 | ₹ 141,893,352.78 | ₹ 16,306,925.49 | **10.31%** | ₹ 537.97 |
-| `W450` | Economy Whole | 177,301 | ₹ 116,674,997.04 | ₹ 101,304,472.37 | ₹ 15,370,524.67 | **13.17%** | ₹ 658.06 |
-| `SS` | Scorched Whole | 125,158 | ₹ 70,254,055.89 | ₹ 62,703,751.98 | ₹ 7,550,303.91 | **10.75%** | ₹ 561.32 |
-| `BB` | Brokens & Splits | 122,208 | ₹ 56,776,569.13 | ₹ 51,504,955.15 | ₹ 5,271,613.98 | **9.28%** | ₹ 464.59 |
-| `W180` | Premium Whole | 48,570 | ₹ 52,445,538.50 | ₹ 42,895,144.96 | ₹ 9,550,393.54 | **18.21%** | ₹ 1079.80 |
-| `SW320` | Scorched Whole | 68,311 | ₹ 45,001,881.86 | ₹ 39,957,602.16 | ₹ 5,044,279.70 | **11.21%** | ₹ 658.78 |
-| `W240-RET` | Retail Pack | 43,747 | ₹ 39,830,889.64 | ₹ 33,110,036.72 | ₹ 6,720,852.92 | **16.87%** | ₹ 910.48 |
-| `ROAST-W320` | Value-Added Processed | 37,202 | ₹ 36,463,663.91 | ₹ 29,107,608.73 | ₹ 7,356,055.18 | **20.17%** | ₹ 980.15 |
-| `W320-RET` | Retail Pack | 44,275 | ₹ 36,172,517.25 | ₹ 30,140,880.27 | ₹ 6,031,636.98 | **16.67%** | ₹ 816.99 |
+| `W240` | Standard Whole | 146,262 | ₹ 122,437,575.39 | ₹ 105,208,938.60 | ₹ 17,228,636.79 | **14.07%** | ₹ 837.11 |
+| `W320` | Standard Whole | 147,230 | ₹ 110,185,679.51 | ₹ 95,495,848.80 | ₹ 14,689,830.71 | **13.33%** | ₹ 748.39 |
+| `JH` | Brokens & Splits | 164,457 | ₹ 105,894,112.17 | ₹ 94,533,994.89 | ₹ 11,360,117.28 | **10.73%** | ₹ 643.90 |
+| `W210` | Premium Whole | 81,508 | ₹ 77,447,394.34 | ₹ 65,179,827.06 | ₹ 12,267,567.28 | **15.84%** | ₹ 950.19 |
+| `SWP` | Brokens & Splits | 104,157 | ₹ 56,007,409.60 | ₹ 50,483,799.89 | ₹ 5,523,609.71 | **9.86%** | ₹ 537.72 |
+| `LWP` | Brokens & Splits | 82,769 | ₹ 50,043,124.96 | ₹ 45,227,104.38 | ₹ 4,816,020.58 | **9.62%** | ₹ 604.61 |
+| `W450` | Economy Whole | 69,355 | ₹ 45,628,543.34 | ₹ 39,643,106.10 | ₹ 5,985,437.24 | **13.12%** | ₹ 657.90 |
+| `SS` | Scorched Whole | 32,500 | ₹ 18,282,244.49 | ₹ 16,358,699.06 | ₹ 1,923,545.43 | **10.52%** | ₹ 562.53 |
+| `BB` | Brokens & Splits | 36,197 | ₹ 16,807,387.33 | ₹ 15,490,015.97 | ₹ 1,317,371.36 | **7.84%** | ₹ 464.33 |
+| `W180` | Premium Whole | 9,880 | ₹ 10,659,521.40 | ₹ 8,648,584.19 | ₹ 2,010,937.21 | **18.87%** | ₹ 1078.90 |
+| `SW320` | Scorched Whole | 14,700 | ₹ 9,680,726.50 | ₹ 8,503,842.41 | ₹ 1,176,884.09 | **12.16%** | ₹ 658.55 |
+| `W240-RET` | Retail Pack | 9,530 | ₹ 8,688,124.17 | ₹ 7,240,249.65 | ₹ 1,447,874.52 | **16.66%** | ₹ 911.66 |
+| `ROAST-W320` | Value-Added Processed | 8,770 | ₹ 8,597,901.00 | ₹ 6,769,317.73 | ₹ 1,828,583.27 | **21.27%** | ₹ 980.38 |
+| `W320-RET` | Retail Pack | 8,380 | ₹ 6,854,207.74 | ₹ 5,718,339.87 | ₹ 1,135,867.87 | **16.57%** | ₹ 817.92 |
 
 ---
 
@@ -88,16 +88,16 @@
 1. **Foreign Key Integrity:** Zero orphan records. Verified via `PRAGMA foreign_key_check`.
 2. **Non-Negative Stock:** Lowest recorded inventory balance across all 14 SKUs and 1,096 days is **0.00 kg** (Strictly $\ge 0.00$).
 3. **Paisa-Level Financial Balance:**
-   - Sum of Invoice Line Items Gross: **₹ 2,235,479,418.63**
-   - Sum of Invoice Header Gross: **₹ 2,235,479,418.63** (Difference: ₹ 0.00)
-   - Sum of Invoice Line Items Taxable: **₹ 2,188,724,860.54**
-   - Sum of Invoice Header Taxable: **₹ 2,188,724,860.54** (Difference: ₹ 0.00)
-   - Sum of Inward Receipt Freight: **₹ 35,537,520.00** == Header: **₹ 35,537,520.00**
-   - Sum of Inward Receipt Handling: **₹ 6,169,840.00** == Header: **₹ 6,169,840.00**
+   - Sum of Invoice Line Items Gross: **₹ 661,167,148.30**
+   - Sum of Invoice Header Gross: **₹ 661,167,148.30** (Difference: ₹ 0.00)
+   - Sum of Invoice Line Items Taxable: **₹ 647,213,951.94**
+   - Sum of Invoice Header Taxable: **₹ 647,213,951.94** (Difference: ₹ 0.00)
+   - Sum of Inward Receipt Freight: **₹ 10,826,410.00** == Header: **₹ 10,826,410.00**
+   - Sum of Inward Receipt Handling: **₹ 1,883,820.00** == Header: **₹ 1,883,820.00**
 4. **Accounts Receivable Identity:**
-   - Invoiced Sales: ₹ 2,300,713,561.61
-   - Settled Collections: ₹ 2,191,214,832.17
-   - Open Receivables: ₹ 109,498,729.44
+   - Invoiced Sales: ₹ 680,176,504.27
+   - Settled Collections: ₹ 658,907,504.94
+   - Open Receivables: ₹ 21,268,999.33
    - Difference: **₹ 0.00** (Reconciled to the paisa).
 5. **Data Cleaning Actions Performed:**
    - Cleaned mixed-casing and trailing whitespace across customer city attributes.

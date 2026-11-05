@@ -27,6 +27,7 @@ def run_simulation(
     suppliers_df: pd.DataFrame,
     geography_df: pd.DataFrame,
     rng: np.random.Generator,
+    scenario: str = "base",
 ) -> Tuple[
     pd.DataFrame,  # purchase_receipts
     pd.DataFrame,  # purchase_receipt_items
@@ -286,7 +287,9 @@ def run_simulation(
         day_of_week = current_dt.isoweekday()
         day_multiplier = 0.20 if day_of_week == 7 else (0.80 if day_of_week == 6 else 1.0)
 
-        expected_orders = max(0, rng.poisson(3.1 * demand_factor * day_multiplier))
+        # In stress test scenario, unexpected customer demand surge occurs during festive months
+        stress_demand_boost = 1.35 if (scenario == "stress" and month in [8, 9, 10]) else 1.0
+        expected_orders = max(0, rng.poisson(2.75 * demand_factor * stress_demand_boost * day_multiplier))
 
         if expected_orders > 0:
             eligible_cust_ids = []
@@ -380,8 +383,10 @@ def run_simulation(
                         # Exact absorption if stock is fully sold out
                         if supplied_qty >= s["balance_qty"]:
                             cogs_amt = round(s["inventory_value"], 2)
+                            actual_unit_cogs = round(cogs_amt / supplied_qty, 4) if supplied_qty > 0 else current_mac
                         else:
                             cogs_amt = round(supplied_qty * current_mac, 2)
+                            actual_unit_cogs = current_mac
 
                         line_profit = round(net_taxable - cogs_amt, 2)
 
@@ -405,7 +410,7 @@ def run_simulation(
                             "discount_pct": discount_pct,
                             "discount_amount": disc_amt,
                             "net_taxable_amount": net_taxable,
-                            "unit_cost_mac": current_mac,
+                            "unit_cost_mac": actual_unit_cogs,
                             "total_cogs_amount": cogs_amt,
                             "line_gross_profit": line_profit,
                             "gst_rate_pct": gst_rate,
@@ -583,18 +588,44 @@ def run_simulation(
         # ---------------------------------------------------------
         # STEP D: Reorder / Procurement Triggering
         # ---------------------------------------------------------
+        next_month = (month % 12) + 1
+        next_demand = SEASONAL_DEMAND_FACTORS.get(next_month, 1.0)
+        seasonal_prep = max(1.0, next_demand)
+
         for sku_id, s in sku_state.items():
             reorder_lvl = sku_meta[sku_id]["reorder_level_kg"]
+            safety_lvl = sku_meta[sku_id]["safety_stock_kg"]
+
+            # In Base Case, seasonal pre-stocking raises reorder threshold ahead of demand spikes
+            if scenario == "stress":
+                eff_reorder_lvl = reorder_lvl
+            else:
+                eff_reorder_lvl = reorder_lvl * (1.30 if seasonal_prep >= 1.4 else 1.0)
+
             eff_stock = s["balance_qty"] + s["pending_inward_kg"]
 
-            if eff_stock <= reorder_lvl:
+            # Trigger reorder if effective stock <= reorder level, or if balance penetrates safety stock
+            trigger_reorder = (eff_stock <= eff_reorder_lvl) or (
+                scenario != "stress" and s["balance_qty"] < safety_lvl * 0.75
+            )
+
+            if trigger_reorder:
                 unit_weight = sku_meta[sku_id]["unit_weight_kg"]
-                base_po_qty = reorder_lvl * rng.uniform(1.8, 2.6) * (1.3 if month in [3, 4, 5, 8, 9] else 1.0)
+                mult = 2.0 if scenario == "stress" else 2.2
+                if seasonal_prep >= 1.4 and scenario != "stress":
+                    mult *= 1.25
+                base_po_qty = reorder_lvl * mult
                 po_qty = round(round(base_po_qty / unit_weight) * unit_weight, 2)
 
                 supp_id = rng.choice(all_supplier_ids)
                 supplier = supp_map[supp_id]
-                lead_days = int(supplier["lead_time_days"] + rng.integers(-1, 3))
+
+                # In stress scenario, supplier lead time is severely delayed during festive peak (Aug-Oct)
+                if scenario == "stress" and month in [8, 9, 10]:
+                    lead_days = int(supplier["lead_time_days"] + rng.integers(12, 18))
+                else:
+                    lead_days = int(supplier["lead_time_days"] + rng.integers(-1, 3))
+
                 if lead_days < 2:
                     lead_days = 2
 
