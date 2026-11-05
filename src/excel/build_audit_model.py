@@ -253,15 +253,15 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
     ws.row_dimensions[19].height = 24
 
     kpis = [
-        ("Commercial Top-Line", "Net Sales Revenue (ex-GST)", 209321133.85, 215287756.29, 222605061.80, 647213951.94, "₹180M – ₹220M / yr", "✅ Pass", FMT_CURRENCY),
-        ("Commercial Volume", "Total Sales Volume (MT)", 295.22, 304.83, 315.65, 915.70, "260 – 310 MT / yr", "✅ Pass", FMT_QTY),
+        ("Commercial Top-Line", "Net Sales Revenue (ex-GST)", 209321133.85, 215287756.29, 222605061.80, 647213951.94, "₹180M – ₹220M / yr", "ℹ️ Above Planning (2025)", FMT_CURRENCY),
+        ("Commercial Volume", "Total Sales Volume (MT)", 295.22, 304.83, 315.65, 915.70, "260 – 310 MT / yr", "ℹ️ Above Planning (2025)", FMT_QTY),
         ("Pricing Power", "Average Selling Price (ASP / kg)", 709.04, 706.26, 705.23, 706.84, "₹680 – ₹730 / kg", "✅ Pass", FMT_CURRENCY),
         ("Direct Costs", "Cost of Goods Sold (COGS)", 181792628.79, 188679436.02, 194029603.79, 564501668.60, "85.5% – 87.5% Rev", "✅ Pass", FMT_CURRENCY),
         ("Gross Margin", "Gross Profit (INR)", 27528505.06, 26608320.27, 28575458.01, 82712283.34, "₹23M – ₹29M / yr", "✅ Pass", FMT_CURRENCY),
         ("Gross Margin", "Blended Gross Margin %", 0.1315, 0.1236, 0.1284, 0.1278, "12.50% – 14.50%", "✅ Pass", FMT_PERCENT),
-        ("Procurement", "Landed Sourcing Spend (INR)", 203447789.60, 175102562.80, 201895384.80, 580445737.20, "₹155M – ₹185M / yr", "✅ Pass", FMT_CURRENCY),
+        ("Procurement", "Landed Sourcing Spend (INR)", 203447789.60, 175102562.80, 201895384.80, 580445737.20, "₹155M – ₹185M / yr", "ℹ️ Above Planning (2025)", FMT_CURRENCY),
         ("Procurement", "Logistics Burden %", 0.0225, 0.0222, 0.0224, 0.0224, "1.80% – 2.50%", "✅ Pass", FMT_PERCENT),
-        ("Working Capital", "Days Sales Outstanding (DSO)", 63.3, 57.6, 68.7, 63.2, "28 – 35 Days", "⚠️ Review (Extended Credit)", FMT_QTY),
+        ("Working Capital", "Days Sales Outstanding (DSO)", 63.3, 57.6, 68.7, 63.2, "28 – 35 Days", "⚠️ Working Capital Risk", FMT_QTY),
         ("Supply Chain", "Order Fill Rate %", 0.9931, 0.9931, 0.9931, 0.9931, "≥ 95.0% (Base Case)", "✅ Pass", FMT_PERCENT),
     ]
 
@@ -289,7 +289,7 @@ def build_sheet_executive_summary(wb: openpyxl.Workbook, conn: sqlite3.Connectio
             if "Pass" in status and c_idx == 8:
                 cell.fill = FILL_PASS
                 cell.font = FONT_PASS
-            elif "Review" in status and c_idx == 8:
+            elif ("Review" in status or "Risk" in status or "Above" in status) and c_idx == 8:
                 cell.fill = FILL_WARN
                 cell.font = FONT_WARN
 

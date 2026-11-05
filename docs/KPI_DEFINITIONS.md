@@ -29,6 +29,7 @@
   SUM(fact_sales_item[net_taxable_amount])
   ```
 - **Benchmark / Target:** ₹ 180M – ₹ 220M annualized run-rate across 2023–2025.
+- **Governance Classification (2025 Actuals):** In 2025, Net Sales Revenue reached **₹ 222.61M**, exceeding the planning ceiling of ₹ 220M (+1.2%). Per analytics governance policy, this is classified as **`ABOVE PLANNING RANGE`** (not "PASS"). Exceeding the planning range reflects healthy commercial expansion (+3.4% YoY growth) and strong market share capture across Western India wholesale markets, though it necessitates proportional working-capital expansion to fund higher inventory turnover.
 
 ---
 
@@ -55,6 +56,7 @@
   DIVIDE([Total Volume Sold (kg)], 1000, 0)
   ```
 - **Benchmark / Target:** 260 – 310 MT per year.
+- **Governance Classification (2025 Actuals):** In 2025, Sales Volume reached **315.65 MT**, exceeding the planning ceiling of 310 MT (+1.8%). Classified as **`ABOVE PLANNING RANGE`**, demonstrating robust distributor throughput and high commercial demand fulfillment.
 
 ---
 
@@ -250,6 +252,7 @@
   SUM(fact_purchase_item[landed_cost_amount])
   ```
 - **Benchmark / Target:** ₹ 155M – ₹ 185M annually.
+- **Governance Classification (2025 Actuals):** In 2025, Landed Procurement Spend reached **₹ 201.90M**, exceeding the planning ceiling of ₹ 185M (+9.1%). Classified as **`ABOVE PLANNING RANGE`**. Exceeding the procurement budget directly enabled the delivery of 315.65 MT sales volume and maintained a 99.13% order fill rate during peak holiday surges, but required elevated capital allocation to purchase inventory.
 
 ---
 
@@ -482,7 +485,8 @@
   DIVIDE([As-Of Open AR], DIVIDE([Gross Invoiced Sales Trailing 365d], 365, 0), 0)
   ```
 - **Benchmark / Target:** $28 - 35\text{ days}$.
-- **Action Trigger:** DSO $> 42\text{ days}$ triggers a credit freeze on delinquent accounts.
+- **Governance Classification (Actuals):** Classified as **`WORKING-CAPITAL RISK`**. As of 2024-12-31, DSO stood at **57.6 days**, and as of 2025-12-31, it climbed to **65.3 days**, substantially breaching the 28–35 day target band.
+- **Action Trigger:** DSO $> 42\text{ days}$ triggers an automatic credit freeze on delinquent customer accounts and mandates executive review of confectionery buyer terms.
 
 ---
 
@@ -504,6 +508,7 @@
   DIVIDE([Overdue AR Amount], [As-Of Open AR], 0)
   ```
 - **Benchmark / Target:** $< 15.0\%$. Above $22.0\%$ triggers commercial escalations.
+- **Governance Classification (Actuals):** Classified as **`WORKING-CAPITAL RISK`**. As of 2024-12-31, overdue receivables comprised **72.78%** of the debtor book (₹ 24.73M overdue), and as of 2025-12-31, comprised **72.94%** (₹ 30.55M overdue). This extreme concentration of past-due debt requires immediate credit control intervention and prompt-payment incentives.
 
 ---
 

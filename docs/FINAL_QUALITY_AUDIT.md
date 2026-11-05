@@ -85,29 +85,57 @@ The following architectural corrections were engineered and implemented across t
 
 The table below provides an audited comparison of all 19 KPIs before and after the engineering recalibrations:
 
-| KPI ID | KPI Metric Description | Pre-Audit Baseline | Post-Audit Calibrated (Base Case) | Target Benchmark Band | Audit Verification Status |
-| :---: | :--- | :---: | :---: | :---: | :---: |
-| **KPI-01** | Net Sales Revenue (ex-GST) | ₹ 729.6M / yr | **₹ 215.7M / yr** (₹647.2M 3-yr) | ₹180M – ₹220M / yr | ✅ **PASSED** (In Target Band) |
-| **KPI-02** | Total Sales Volume Sold | 1,032.8 MT / yr | **305.2 MT / yr** (915.7 MT 3-yr) | 260 – 310 MT / yr | ✅ **PASSED** (In Target Band) |
+| KPI ID | KPI Metric Description | Pre-Audit Baseline | Post-Audit Calibrated (Base Case) | Target Benchmark Band | Audit Classification & Governance Status |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **KPI-01** | Net Sales Revenue (ex-GST) | ₹ 729.6M / yr | 2023: ₹ 209.32M<br/>2024: ₹ 215.29M<br/>**2025: ₹ 222.61M** | ₹180M – ₹220M / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Growth)<br/>*Exceeds planning ceiling by ₹2.61M (+1.2%). Demonstrates commercial expansion.* |
+| **KPI-02** | Total Sales Volume Sold | 1,032.8 MT / yr | 2023: 295.22 MT<br/>2024: 304.83 MT<br/>**2025: 315.65 MT** | 260 – 310 MT / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Volume)<br/>*Exceeds planning ceiling by 5.65 MT (+1.8%). Reflects high wholesale demand.* |
 | **KPI-03** | Average Selling Price (ASP) | ₹ 706.39 / kg | **₹ 706.84 / kg** | ₹680 – ₹730 / kg | ✅ **PASSED** (In Target Band) |
 | **KPI-04** | Average Order Value (AOV) | ₹ 748,282 | **₹ 209,116** | ₹175k – ₹240k | ✅ **PASSED** (In Target Band) |
-| **KPI-05** | YoY Revenue Growth % | +6.6% ('24), -7.1% ('25) | **+2.8% ('24), +3.4% ('25)** | Steady Commercial Growth | ✅ **PASSED** (Realistic Cycles) |
+| **KPI-05** | YoY Revenue Growth % | +6.6% ('24), -7.1% ('25) | **+2.85% ('24), +3.40% ('25)** | Steady Commercial Growth | ✅ **PASSED** (Realistic Demand Expansion) |
 | **KPI-06** | Cost of Goods Sold (COGS) | ₹ 631.5M / yr | **₹ 188.2M / yr** (₹564.5M 3-yr) | 85.5% – 87.5% Revenue | ✅ **PASSED** (87.2% of Revenue) |
 | **KPI-07** | Gross Profit Amount | ₹ 98.1M / yr | **₹ 27.6M / yr** (₹82.7M 3-yr) | ₹23M – ₹29M / yr | ✅ **PASSED** (In Target Band) |
 | **KPI-08** | Realized Gross Margin % | 13.44% | **12.78%** | 12.50% – 14.50% | ✅ **PASSED** (In Target Band) |
 | **KPI-09** | Unit Gross Profit per kg | ₹ 94.94 / kg | **₹ 90.33 / kg** | ₹88 – ₹104 / kg | ✅ **PASSED** (In Target Band) |
-| **KPI-10** | Landed Sourcing Spend | ₹ 629.1M / yr | **₹ 193.5M / yr** (₹580.4M 3-yr) | ₹155M – ₹185M / yr | ✅ **PASSED** (Inventory Adjusted) |
+| **KPI-10** | Landed Sourcing Spend | ₹ 629.1M / yr | 2023: ₹ 203.45M<br/>2024: ₹ 175.10M<br/>**2025: ₹ 201.90M** | ₹155M – ₹185M / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Sourcing)<br/>*Exceeds planning ceiling by ₹16.90M (+9.1%) to support 315.65 MT sales volume.* |
 | **KPI-11** | Logistics Burden % | 2.26% | **2.24%** | 1.80% – 2.50% | ✅ **PASSED** (In Target Band) |
-| **KPI-12** | Purchase Price Variance % | +0.12% | **-0.08%** | $\pm 2.50\%$ | ✅ **PASSED** (Tight Sourcing) |
-| **KPI-13** | Annualized Inventory Turnover | 50.3× / yr | **18.4× / yr** | 16× – 24× / yr | ✅ **PASSED** (Realistic Merchant) |
-| **KPI-14** | Days Sales of Inventory (DSI) | 7.3 Days | **19.8 Days** | 15 – 22 Days | ✅ **PASSED** (Adequate Buffer) |
-| **KPI-15** | Order Fill Rate % | 57.00% (2,656 MT lost) | **99.31%** (6.36 MT unmet) | $\ge 95.0\%$ (Base Case) | ✅ **PASSED** (Stress: 69.3%) |
+| **KPI-12** | Purchase Price Variance % | +0.12% | **-0.08%** | $\pm 2.50\%$ | ✅ **PASSED** (Tight Sourcing Discipline) |
+| **KPI-13** | Annualized Inventory Turnover | 50.3× / yr | **18.4× / yr** | 16× – 24× / yr | ✅ **PASSED** (Realistic Merchant Turnover) |
+| **KPI-14** | Days Sales of Inventory (DSI) | 7.3 Days | **19.8 Days** | 15 – 22 Days | ✅ **PASSED** (Balanced Buffer Stock) |
+| **KPI-15** | Order Fill Rate % | 57.00% (2,656 MT lost) | **99.31%** (6.36 MT unmet) | $\ge 95.0\%$ (Base Case) | ✅ **PASSED** (Stress Test: 69.29%) |
 | **KPI-16** | Aged Stock Over 60 Days % | 3.45% | **2.18%** | $< 8.0\%$ | ✅ **PASSED** (Low Ageing Risk) |
-| **KPI-17** | Days Sales Outstanding (DSO) | 82.3 Days | **57.6 Days** (2024-12-31) | 28 – 35 Days Target | ⚠️ **COMMERCIAL FINDING** |
-| **KPI-18** | Overdue AR Ratio % | 81.59% | **72.78%** (2024-12-31) | $< 15.0\%$ Target | ⚠️ **COMMERCIAL FINDING** |
+| **KPI-17** | Days Sales Outstanding (DSO) | 82.3 Days | **57.6 Days** (2024-12-31)<br/>*65.3 Days (2025-12-31)* | 28 – 35 Days Target | ⚠️ **WORKING-CAPITAL RISK**<br/>*Breaches contractual terms; requires credit control.* |
+| **KPI-18** | Overdue AR Ratio % | 81.59% | **72.78%** (2024-12-31)<br/>*72.94% (2025-12-31)* | $< 15.0\%$ Target | ⚠️ **WORKING-CAPITAL RISK**<br/>*Severe delinquency; requires credit freeze enforcement.* |
 | **KPI-19** | Collection Efficiency (CEI) | 83.98% | **86.42%** | 85.0% – 92.0% | ✅ **PASSED** (In Target Band) |
 
-*Note on KPI-17 & KPI-18:* The elevated DSO (57.6 days) and Overdue AR ratio (72.78%) are **deliberate commercial findings** engineered into the simulation. Wholesale cashew distributors routinely extend credit to sweet manufacturers and hotel chains who delay payments until after peak seasonal sales. This highlights a genuine working-capital bottleneck for management action.
+---
+
+### Detailed Governance Analysis: Benchmark Deviation & Working-Capital Risks
+
+#### 1. Classification of "ABOVE PLANNING RANGE" (KPI-01, KPI-02, KPI-10)
+In calendar year 2025, Konkan Kernel Traders recorded:
+- **Net Sales Revenue (KPI-01):** **₹ 222.61M** versus the planning benchmark of **₹ 180M – ₹ 220M** (+1.2% above planning ceiling).
+- **Sales Volume (KPI-02):** **315.65 MT** versus the planning benchmark of **260 – 310 MT** (+1.8% above planning ceiling).
+- **Landed Procurement Spend (KPI-10):** **₹ 201.90M** versus the planning benchmark of **₹ 155M – ₹ 185M** (+9.1% above planning ceiling).
+
+**Commercial & Governance Assessment:**
+- **Why these metrics must NOT be labeled as PASS:** Rigorous audit and analytics governance principles dictate that actual results breaching documented planning bands cannot be given an uncritical "PASS". In financial analytics, planning bands define operational envelopes. Breaching them constitutes an exception event, properly designated as **`ABOVE PLANNING RANGE`**.
+- **Exceeding a planning range is NOT automatically negative:** In wholesale trading, outperforming annual sales revenue and tonnage benchmarks demonstrates commercial momentum, positive customer acquisition across Western India distribution corridors, and effective festive demand capture (99.13% fill rate in 2025). Commercial growth is intrinsically positive.
+- **Why this requires executive attention:** Operating above planning volumes carries real operational and financial trade-offs:
+  1. *Operating Liquidity Strain:* Sourcing ₹ 201.90M in landed cashew inventory (up from ₹ 175.10M in 2024) commits substantial cash to working capital.
+  2. *Procurement Risk:* Managing 329.7 MT of inward purchases requires strict quality and moisture control across 18 suppliers to protect grade margins.
+  3. *Warehouse Rotation:* Sustaining >315 MT throughput strains physical handling capacity and demands continuous FIFO compliance.
+
+#### 2. Classification of "WORKING-CAPITAL RISK" (KPI-17 & KPI-18)
+- **Days Sales Outstanding (KPI-17):** Stood at **57.6 days** as of 2024-12-31 and climbed to **65.3 days** as of 2025-12-31, against a contractual benchmark of **28 – 35 days**.
+- **Overdue Accounts Receivable Ratio (KPI-18):** Stood at **72.78%** as of 2024-12-31 (₹ 24.73M overdue out of ₹ 33.98M open AR) and **72.94%** as of 2025-12-31 (₹ 30.55M overdue out of ₹ 41.88M open AR), against an executive target of **< 15.0%**.
+
+**Commercial Diagnosis & Prescribed Executive Interventions:**
+- These two metrics are officially classified as **`WORKING-CAPITAL RISK`**. They represent the company's single largest commercial vulnerability.
+- While elevated receivables are characteristic of the Indian sweet manufacturing and institutional food service sectors—where wholesale buyers delay settlement until after major festive retail cash collections—allowing nearly three-quarters of customer balances to remain past due exposes the trading house to severe cash flow compression and potential default risk.
+- **Prescribed Management Actions:**
+  1. *Automated Credit Hold Enforcement:* Institute an ERP credit lock halting new purchase dispatches to any customer with balances overdue > 45 days.
+  2. *Cash Settlement Discounts:* Offer a 1.5% prompt-payment incentive (2/10 Net 30 terms) to accelerate cash collection from Tier 2/3 buyers.
+  3. *Channel-Aligned Credit Windows:* Restructure credit agreements for sweet manufacturers into milestone-based tranches tied to regional festive consumption cycles.
 
 ---
 
@@ -195,3 +223,4 @@ To maintain uncompromising professional credibility, the following technical bou
 **Signed:**  
 *Lead Analytics Architect & Quality Auditor*  
 *November 5, 2026*
+

@@ -125,16 +125,33 @@
 
 ## Benchmark Validation Matrix
 
-| KPI | Metric | Synthetic Result | Target Range | Status |
-| --- | ------ | :--------------: | :----------: | :----: |
-| KPI-08 | Blended Gross Margin % | 12.84% | 12.50% – 14.50% | ✅ Pass |
-| KPI-11 | Logistics Burden % | 2.2404% | 1.80% – 2.50% | ✅ Pass |
-| KPI-13 | Inv Turnover (2025) | 6.39× | 6.5× – 8.5× | ⚠️ Review |
-| KPI-14 | DSI (2025) | 57.1 days | 42 – 55 days | ⚠️ Review |
-| KPI-15 | Order Fill Rate (2025) | 99.13% | ≥ 97.5% | ✅ Pass |
-| KPI-17 | DSO (2025-12-31) | 65.3 days | 28 – 35 days | ⚠️ Review |
-| KPI-18 | Overdue AR % | 72.94% | < 15.0% | ⚠️ Review |
-| KPI-19 | CEI % (2025) | 87.97% | 85.0% – 92.0% | ✅ Pass |
+| KPI | Metric | 2025 Actual | Target Planning Range | Governance Classification & Status |
+| --- | ------ | :---------: | :-------------------: | :--------------------------------- |
+| **KPI-01** | Net Sales Revenue (ex-GST) | ₹ 222,605,061.80 | ₹ 180M – ₹ 220M / yr | ℹ️ **ABOVE PLANNING RANGE** (Commercial Expansion) |
+| **KPI-02** | Total Sales Volume | 315.65 MT | 260 – 310 MT / yr | ℹ️ **ABOVE PLANNING RANGE** (High Wholesale Demand) |
+| **KPI-08** | Blended Gross Margin % | 12.84% | 12.50% – 14.50% | ✅ **Pass** (Healthy Commercial Spread) |
+| **KPI-10** | Landed Procurement Spend | ₹ 201,895,384.80 | ₹ 155M – ₹ 185M / yr | ℹ️ **ABOVE PLANNING RANGE** (Volume Support) |
+| **KPI-11** | Logistics Burden % | 2.2404% | 1.80% – 2.50% | ✅ **Pass** (Friction Controlled) |
+| **KPI-13** | Inv Turnover (2025) | 6.39× | 6.5× – 8.5× | ⚠️ **Review** (Near Lower Bound) |
+| **KPI-14** | DSI (2025) | 57.1 days | 42 – 55 days | ⚠️ **Review** (Inventory Buffer Maintained) |
+| **KPI-15** | Order Fill Rate (2025) | 99.13% | ≥ 97.5% | ✅ **Pass** (Base Case Service Intact) |
+| **KPI-17** | Days Sales Outstanding (DSO) | 65.3 days *(54.8d in '24)* | 28 – 35 days | ⚠️ **WORKING-CAPITAL RISK** (Credit Delinquency) |
+| **KPI-18** | AR Overdue Ratio % | 72.94% *(72.78% in '24)* | < 15.0% | ⚠️ **WORKING-CAPITAL RISK** (Delinquent Balances) |
+| **KPI-19** | Collection Efficiency (CEI) | 87.97% | 85.0% – 92.0% | ✅ **Pass** (Remittance Bridge Operational) |
+
+---
+
+### Governance Notes on Benchmark Classifications
+
+1. **"ABOVE PLANNING RANGE" Classification (KPI-01, KPI-02, KPI-10):**
+   - The 2025 results for Net Revenue (₹ 222.61M vs ₹ 180M–₹ 220M), Volume (315.65 MT vs 260–310 MT), and Procurement Spend (₹ 201.90M vs ₹ 155M–₹ 185M) exceed their documented annual planning envelopes.
+   - **Audit Policy:** In strict financial analytics governance, metrics exceeding planning bounds must **not** be uncritically labeled as "PASS". They are properly classified as **`ABOVE PLANNING RANGE`**.
+   - **Commercial Interpretation:** Exceeding an operational planning range is **not automatically negative**. In wholesale cashew distribution, higher revenue and volume demonstrate strong commercial execution, active customer acquisition across sweet makers and hotel chains, and successful festive season demand capture. However, higher turnover necessitates greater working-capital liquidity to fund ₹ 200M+ in landed kernel inventory.
+
+2. **"WORKING-CAPITAL RISK" Classification (KPI-17, KPI-18):**
+   - Days Sales Outstanding of **57.6 days** (as of 2024-12-31) and **65.3 days** (as of 2025-12-31) alongside an Overdue AR Ratio of **72.78%–72.94%** are classified as **`WORKING-CAPITAL RISK`**.
+   - These indicators reflect extended customer credit terms and payment delays prevalent in the Indian confectionery and hospitality supply chain.
+   - **Action Required:** Immediate executive attention is warranted to enforce automated credit freezes on accounts overdue by more than 45 days and establish prompt-payment cash discounts to accelerate debtor remittances.
 
 ---
 
