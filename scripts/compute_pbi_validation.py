@@ -131,3 +131,4 @@ ORDER BY revenue DESC
 """)
 print("\n--- 7. Channel Slices ---")
 print(df_channel.to_string(index=False))
+

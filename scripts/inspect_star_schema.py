@@ -31,3 +31,4 @@ for t in tables:
         print(f"  {col:<28} | sample: {repr(sample_val)[:30]:<30} | type: {dtype}")
 
 print("\nAll 10 star schema tables successfully inspected.")
+

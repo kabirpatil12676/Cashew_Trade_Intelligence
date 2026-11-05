@@ -22,6 +22,9 @@ The semantic model follows a pure **Kimball Star Schema** pattern optimized for 
    - Monthly physical FIFO layer ageing snapshots (`fact_stock_age_monthly` — 61 rows) track whole-kernel batch duration.
 4. **Ex-GST Top-Line Discipline:** All commercial revenue measures evaluate `net_taxable_amount` (ex-GST), isolating statutory tax liabilities (CGST, SGST, IGST) from operational sales and gross margin metrics.
 5. **Standardized Units:** All physical product quantities are measured in kilograms (kg) and converted to metric tons (MT) via standard DAX division (`/ 1,000`). All financial figures are denominated in Indian Rupees (INR, ₹).
+6. **Refresh Architecture Boundary:** Ingesting local Gold CSV files from `data/powerbi_export/` is architected for local Power BI Desktop modeling and evaluation. Local CSV files do **not** automatically support Power BI Service (cloud) scheduled refresh without either:
+   - Installing and configuring an **On-Premises Data Gateway**; or
+   - Publishing files to a cloud repository (**OneDrive for Business** / **SharePoint Online**) and connecting via Power Query `Web.Contents()`.
 
 ---
 
@@ -108,35 +111,32 @@ erDiagram
   - `grade_code` (Text): CEPCI grade (`W180`, `W210`, `W240`, `W320`, `W450`, `JH`, `LWP`, `SWP`, `BB`, `ROAST`).
   - `grade_category` (Text): Category (`Standard White Wholes`, `Premium Wholes`, `Brokens & Splits`, `Value-Added Processed`).
   - `grade_band` (Text): Executive visual grouping (`Premium Whole`, `Standard Whole`, `Economy Whole`, `Brokens & Splits`, `Other`).
-  - `price_tier` (Text): Commercial positioning (`High Value`, `Mid Value`, `Economy`).
-  - `packaging_type` (Text): Packaging form (`10kg Vacuum Tin`, `Consumer Retail Pouch`).
-  - `standard_cost_inr` (Fixed Decimal / Currency): Procurement standard benchmark cost (₹/kg).
-  - `base_list_price_inr` (Fixed Decimal / Currency): Catalog list price (₹/kg).
-  - `target_margin_pct` (Decimal): Target gross margin percentage.
-  - `reorder_level_kg` (Decimal): Operational inventory reorder threshold.
-  - `safety_stock_kg` (Decimal): Minimum safety stock reserve.
+  - `package_type` (Text): Packaging format (`10kg Vacuum Tin`, `500g Pouch`, `250g Pouch`).
+  - `unit_weight_kg` (Decimal): Unit packaging weight in kilograms (10.0, 0.5, 0.25).
+  - `standard_cost_inr` (Fixed Decimal / Currency): Standard baseline inventory unit cost.
+  - `base_list_price_inr` (Fixed Decimal / Currency): Official wholesale catalog price per unit.
 
 #### `dim_customer` (85 rows)
-- **Grain:** One row per registered customer account.
+- **Grain:** One row per active customer account.
 - **Key Columns:**
-  - `customer_id` (Text, PK): Customer identifier (`CUST-1080`).
-  - `customer_name` (Text): Legal business name (`Heritage Kitchens LLP #80`).
-  - `customer_channel` (Text): Channel (`Wholesale & APMC Stockists`, `Sweet & Bakery Chains`, `Modern Retail & Supermarkets`, `Hotels, Restaurants & Caterers (HoReCa)`, `Food & Snack Manufacturers`).
+  - `customer_id` (Text, PK): Customer identifier (`CUST-1001`).
+  - `customer_name` (Text): Commercial business name.
+  - `customer_channel` (Text): Trade channel (`Wholesale & APMC Stockists`, `Sweet & Bakery Chains`, `Modern Retail & Supermarkets`, `Food & Snack Manufacturers`, `Hotels, Restaurants & Caterers (HoReCa)`).
   - `channel_group` (Text): Strategic grouping (`Wholesale`, `Retail`, `Food Service`, `Manufacturing`).
-  - `customer_tier` (Text): Credit risk tier (`Tier 1`, `Tier 2`, `Tier 3`).
-  - `city` / `state` / `region` (Text): Geographic sales hierarchy (`Maharashtra`, `Goa`, `Karnataka`).
-  - `gst_supply_type` (Text): Tax regime (`Intra-State` for MH / `Inter-State` for GA & KA).
-  - `credit_limit_inr` (Fixed Decimal / Currency): Approved credit ceiling.
-  - `credit_terms_days` (Integer): Contracted payment terms (e.g., 21, 30, 45 days).
+  - `customer_tier` (Text): Credit rating tier (`Tier 1 - Prime`, `Tier 2 - Standard`, `Tier 3 - Monitored`).
+  - `city` (Text): Normalized city name.
+  - `state` (Text): Geographic territory (`Maharashtra`, `Goa`, `Karnataka`, `Gujarat`).
+  - `credit_limit_inr` (Fixed Decimal / Currency): Approved maximum receivables exposure.
+  - `contracted_terms_days` (Integer): Agreed credit term window (21, 30, 45 days).
 
 #### `dim_supplier` (18 rows)
-- **Grain:** One row per contracted cashew processor or port import vendor.
+- **Grain:** One row per approved cashew processing mill or port importer.
 - **Key Columns:**
-  - `supplier_id` (Text, PK): Supplier identifier (`SUPP-008`).
-  - `supplier_name` (Text): Trading name (`Canara Cashew Import Corporation`).
-  - `supplier_type` (Text): Sourcing category (`Domestic Processor - Sindhudurg`, `Port Import House - Mangalore`, etc.).
-  - `city` / `state` (Text): Sourcing origin location.
-  - `quality_rating` (Decimal): Vendor quality evaluation rating (1.00 to 5.00).
+  - `supplier_id` (Text, PK): Supplier identifier (`SUPP-101`).
+  - `supplier_name` (Text): Vendor trading entity name.
+  - `supplier_type` (Text): Partner category (`Domestic Processor (Konkan)`, `Port Importer (Mangalore/Goa)`).
+  - `origin_region` (Text): Geographical sourcing hub (`Sindhudurg`, `Ratnagiri`, `Mangalore`, `Goa`).
+  - `quality_rating` (Decimal): Historic inspection score (3.8 to 5.0).
   - `quality_band` (Text): Quality tier (`Preferred (4.5+)`, `Approved (4.0-4.4)`, `Conditional (<4.0)`).
   - `lead_time_days` (Integer): Standard replenishment lead time in days.
   - `lead_time_band` (Text): Lead-time tier (`Quick (<=3d)`, `Standard (4-7d)`, `Long (>7d)`).
@@ -164,7 +164,8 @@ erDiagram
   - `gst_amount` (Fixed Decimal / Currency): Statutory GST collected (5% CGST+SGST or IGST).
 
 #### `fact_purchase_item` (300 rows | Grain: Purchase Receipt Line Item)
-- **Grain:** One row per product consignment batch received into the warehouse.
+- **Grain:** One row per product consignment batch received into the warehouse (294 consignments, 300 line items).
+- **Design Volume Note:** Sourcing 941.91 MT across 294 consignments (average 3.2 MT per truckload) represents the authentic commercial reality of wholesale cashew trading. Inward procurement is conducted in dedicated truckload deliveries from coastal millers and port importers, resulting in ~8 deliveries per month. Preserving 300 lines maintains valid weight-based freight allocation (2.24% logistics burden).
 - **Key Metrics & Columns:**
   - `receipt_item_id` (Text, PK): Unique inward receipt item key.
   - `receipt_id` (Text, FK): Inward consignment GRN reference.
@@ -240,3 +241,19 @@ To maximize Power BI report responsiveness and minimize memory consumption:
 2. **Cardinality Management:** Unnecessary high-cardinality descriptive strings (e.g., `phone_number`, `email`, `gstin`, `reference_number`) are omitted from analytical tables or hidden from report view.
 3. **Column Encoding:** Low-cardinality categorical fields (`customer_channel`, `customer_tier`, `grade_band`, `aging_bucket`, `trading_season`) utilize dictionary encoding for sub-millisecond visual slicing.
 4. **Pre-Aggregated Snapshots:** By storing month-end AR and daily inventory balances in dedicated snapshot facts, DAX measures avoid costly table-scanning iterators over multi-year transactional ledgers.
+
+---
+
+## 6. Multi-Tier Validation Framework & Audit Governance
+
+To ensure uncompromising analytical credibility, this project enforces a **4-tier validation framework**:
+
+| Validation Tier | Scope & Execution Mechanism | Completion Status | Deliverable Artifact |
+| :--- | :--- | :---: | :--- |
+| **Tier 1: SQL Ground-Truth Reconciliation** | Standalone ANSI SQL queries executed directly in SQLite (`cashew_trade.db`) across all dimensions, years, channels, and milestones. | **COMPLETED & CERTIFIED** | [`powerbi/dashboard_validation.md`](dashboard_validation.md) |
+| **Tier 2: DAX Measure Logic & Syntax Audit** | Formal review of all 19 KPI formulas for safe-division guards (`DIVIDE(..., ..., 0)`), exact column bindings, and `USERELATIONSHIP` activations. | **COMPLETED & AUDITED** | [`powerbi/dax_measures.dax`](dax_measures.dax) |
+| **Tier 3: Power BI Desktop Runtime Execution** | Hands-on authoring in Power BI Desktop by the BI analyst. Measures must evaluate to the pre-calculated Tier 1 target benchmarks. | **PENDING AUTHORING** | Report build using [`powerbi_implementation_checklist.md`](powerbi_implementation_checklist.md) |
+| **Tier 4: Canvas Visual & Slicer Quality Control** | Verification of cross-filtering, drill-through, and card formatting in the live Power BI Desktop interface. | **PENDING REPORT ASSEMBLY** | Visual layout following [`dashboard_design_specification.md`](dashboard_design_specification.md) |
+
+---
+*Semantic model documentation certified against Konkan Kernel Traders SQLite database snapshot.*

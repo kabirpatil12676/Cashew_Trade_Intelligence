@@ -273,3 +273,4 @@ Provides the Chief Operating Officer (COO) and Credit Controller with critical v
 ### 7.2 Drill-Through Pages:
 1. **Customer Deep-Dive Drill-Through:** Right-clicking any customer in Page 2 or Page 5 filters a customer-specific detail view showing their complete 36-month sales history, credit limit utilization, invoice aging status, and payment remittance log.
 2. **SKU Lot & Cost Drill-Through:** Right-clicking any SKU on Page 3 navigates to an SKU lot ledger displaying moving-average cost walk-forward, recent consignment GRNs, on-hand warehouse batches, and stock age duration.
+

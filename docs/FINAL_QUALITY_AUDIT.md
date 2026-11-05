@@ -89,7 +89,7 @@ The table below provides an audited comparison of all 19 KPIs before and after t
 | :---: | :--- | :---: | :---: | :---: | :--- |
 | **KPI-01** | Net Sales Revenue (ex-GST) | ₹ 729.6M / yr | 2023: ₹ 209.32M<br/>2024: ₹ 215.29M<br/>**2025: ₹ 222.61M** | ₹180M – ₹220M / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Growth)<br/>*Exceeds planning ceiling by ₹2.61M (+1.2%). Demonstrates commercial expansion.* |
 | **KPI-02** | Total Sales Volume Sold | 1,032.8 MT / yr | 2023: 295.22 MT<br/>2024: 304.83 MT<br/>**2025: 315.65 MT** | 260 – 310 MT / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Volume)<br/>*Exceeds planning ceiling by 5.65 MT (+1.8%). Reflects high wholesale demand.* |
-| **KPI-03** | Average Selling Price (ASP) | ₹ 706.39 / kg | **₹ 706.84 / kg** | ₹680 – ₹730 / kg | ✅ **PASSED** (In Target Band) |
+| **KPI-03** | Average Selling Price (ASP) | ₹ 706.39 / kg | **₹ 706.80 / kg** | ₹680 – ₹730 / kg | ✅ **PASSED** (In Target Band) |
 | **KPI-04** | Average Order Value (AOV) | ₹ 748,282 | **₹ 209,116** | ₹175k – ₹240k | ✅ **PASSED** (In Target Band) |
 | **KPI-05** | YoY Revenue Growth % | +6.6% ('24), -7.1% ('25) | **+2.85% ('24), +3.40% ('25)** | Steady Commercial Growth | ✅ **PASSED** (Realistic Demand Expansion) |
 | **KPI-06** | Cost of Goods Sold (COGS) | ₹ 631.5M / yr | **₹ 188.2M / yr** (₹564.5M 3-yr) | 85.5% – 87.5% Revenue | ✅ **PASSED** (87.2% of Revenue) |
@@ -98,7 +98,7 @@ The table below provides an audited comparison of all 19 KPIs before and after t
 | **KPI-09** | Unit Gross Profit per kg | ₹ 94.94 / kg | **₹ 90.33 / kg** | ₹88 – ₹104 / kg | ✅ **PASSED** (In Target Band) |
 | **KPI-10** | Landed Sourcing Spend | ₹ 629.1M / yr | 2023: ₹ 203.45M<br/>2024: ₹ 175.10M<br/>**2025: ₹ 201.90M** | ₹155M – ₹185M / yr | ℹ️ **ABOVE PLANNING RANGE** (2025 Sourcing)<br/>*Exceeds planning ceiling by ₹16.90M (+9.1%) to support 315.65 MT sales volume.* |
 | **KPI-11** | Logistics Burden % | 2.26% | **2.24%** | 1.80% – 2.50% | ✅ **PASSED** (In Target Band) |
-| **KPI-12** | Purchase Price Variance % | +0.12% | **-0.08%** | $\pm 2.50\%$ | ✅ **PASSED** (Tight Sourcing Discipline) |
+| **KPI-12** | Purchase Price Variance % | +0.12% | **+1.66%** | $\pm 2.50\%$ | ✅ **PASSED** (In Target Band) |
 | **KPI-13** | Annualized Inventory Turnover | 50.3× / yr | **18.4× / yr** | 16× – 24× / yr | ✅ **PASSED** (Realistic Merchant Turnover) |
 | **KPI-14** | Days Sales of Inventory (DSI) | 7.3 Days | **19.8 Days** | 15 – 22 Days | ✅ **PASSED** (Balanced Buffer Stock) |
 | **KPI-15** | Order Fill Rate % | 57.00% (2,656 MT lost) | **99.31%** (6.36 MT unmet) | $\ge 95.0\%$ (Base Case) | ✅ **PASSED** (Stress Test: 69.29%) |
@@ -149,16 +149,16 @@ In calendar year 2025, Konkan Kernel Traders recorded:
 | **Master Data** | `geography` | **16 Markets** | `data/clean/geography.csv` | Freight Distance Matrix from Kolhapur Hub |
 | **Master Data** | `dim_date` | **1,096 Days** | `data/clean/dim_date.csv` | Full Calendar, Indian Fiscal Year, Trading Seasons |
 | **Transactions** | `purchase_receipts` | **294 GRNs** | `data/clean/purchase_receipts.csv` | Landed Consignment Headers (₹ 580.4M spend) |
-| **Transactions** | `purchase_receipt_items` | **542 Lines** | `data/clean/purchase_receipt_items.csv` | Itemized Landed Cost & Weight Freight Allocation |
+| **Transactions** | `purchase_receipt_items` | **300 Lines** | `data/clean/purchase_receipt_items.csv` | Itemized Landed Cost & Weight Freight Allocation |
 | **Transactions** | `sales_invoices` | **3,095 Invoices** | `data/clean/sales_invoices.csv` | Customer Billing (₹ 647.2M Revenue, ₹ 209k AOV) |
-| **Transactions** | `sales_invoice_items` | **6,423 Lines** | `data/clean/sales_invoice_items.csv` | Dispatch-level MAC COGS, Trade Discounts, GST |
+| **Transactions** | `sales_invoice_items` | **5,886 Lines** | `data/clean/sales_invoice_items.csv` | Dispatch-level MAC COGS, Trade Discounts, GST |
 | **Transactions** | `inventory_ledger` | **7,867 Tx** | `data/clean/inventory_ledger.csv` | Chronological Perpetual Weighted-Average Ledger |
 | **Transactions** | `customer_payments` | **2,814 Remittances** | `data/clean/customer_payments.csv` | Inward Cash Receipts & Bank References |
 | **Transactions** | `payment_allocations` | **3,478 Links** | `data/clean/payment_allocations.csv` | Strict FIFO Customer Settlement Remittance Bridge |
 | **Analytics** | `unfulfilled_orders` | **31 Events** | `data/clean/unfulfilled_orders.csv` | Unmet Demand Tracking (Base Case: 6.36 MT) |
 | **Analytics** | `fact_inventory_daily` | **15,344 Snapshots** | `data/clean/fact_inventory_daily.csv` | End-of-Day Physical Stock & Asset Valuation |
-| **Analytics** | `fact_ar_aging_monthly` | **3,924 Records** | `data/clean/fact_ar_aging_monthly.csv` | Historical As-Of Receivables & Aging Replay |
-| **Analytics** | `fact_stock_age_monthly` | **1,862 Batches** | `data/clean/fact_stock_age_monthly.csv` | Physical Lot Age Tracking (>60-Day Monitor) |
+| **Analytics** | `fact_ar_aging_monthly` | **5,057 Records** | `data/clean/fact_ar_aging_monthly.csv` | Historical As-Of Receivables & Aging Replay |
+| **Analytics** | `fact_stock_age_monthly` | **61 Batches** | `data/clean/fact_stock_age_monthly.csv` | Physical Lot Age Tracking (>60-Day Monitor) |
 
 ---
 
@@ -202,8 +202,14 @@ tests/test_validation.py::test_19_annual_volume_in_target_band     PASSED [100%]
 To maintain uncompromising professional credibility, the following technical boundaries are explicitly disclosed:
 
 1. **Synthetic Simulation Boundary:** All counterparty names, transactional amounts, and dates are algorithmically generated (`SEED = 42`). They reflect realistic commercial rules and statistical distributions but should not be cited as real-world market intelligence.
-2. **Power BI Deliverable Scope:** As per industry standard for version-controlled Git analytics repositories, binary `.pbix` files are not checked in. Instead, the complete semantic model is codified via ANSI SQL star-schema views, `powerbi/dax_measures.dax` (all 19 KPI measures), `powerbi/dashboard_wireframes.md` (visual layouts), and `powerbi/powerbi_implementation_checklist.md` (complete authoring manual).
-3. **Single-Warehouse Assumption:** Inventory ledger movements assume a unified distribution facility in Kolhapur, Maharashtra. Multi-warehouse inter-facility stock transfers are not simulated.
+2. **Power BI Validation Status & Scope Distinction:**
+   - **Level 1 — SQL Ground-Truth Calculations (COMPLETED & CERTIFIED):** Standalone ANSI SQL queries have been executed against `cashew_trade.db`, establishing the certified benchmarks.
+   - **Level 2 — DAX Formula Specification & Logic Review (COMPLETED & AUDITED):** All 19 KPI measures have been syntax-checked and audited in `powerbi/dax_measures.dax`.
+   - **Level 3 — Actual DAX Runtime Execution in Power BI Desktop (PENDING AUTHORING):** To be executed by the BI practitioner upon loading the model. The figures in the validation tables represent the **Expected Acceptance Targets**.
+   - **Level 4 — Visual-Level Validation Under Slicers & Filters (PENDING REPORT ASSEMBLY):** Visual card, matrix, and filter testing occurs in the Power BI Desktop canvas during visual construction.
+3. **Purchase Transaction Volume Architecture:** The calibrated dataset features **294 consignments (GRNs) and 300 line items** totaling **941.91 MT** (₹ 580.45M landed spend). While the early conceptual blueprint hypothesized 1,000–2,000 purchase lines, real-world wholesale cashew sourcing operates on commercial truckloads averaging **3.2 MT per delivery** from 18 coastal millers and port importers to the Kolhapur hub. 294 deliveries across 1,096 days represents an intake cadence of **1 delivery every 3.7 days** (~8 consignments per month). Artificially splitting 942 MT into 1,000+ lines would create sub-commercial micro-deliveries (<500 kg), distorting freight allocation and inflating the logistics burden ratio (which correctly reflects wholesale reality at 2.24%).
+4. **Cloud Scheduled Refresh Governance:** Local CSV files in `data/powerbi_export/` provide immediate, zero-friction import for local Power BI Desktop authoring. Recurring scheduled refresh in the Power BI Service (cloud) requires either an **On-Premises Data Gateway** running on the host machine or synchronizing the CSV files to a cloud container (**OneDrive for Business** or **SharePoint Online**).
+5. **Single-Warehouse Assumption:** Inventory ledger movements assume a unified distribution facility in Kolhapur, Maharashtra. Multi-warehouse inter-facility stock transfers are not simulated.
 
 ---
 

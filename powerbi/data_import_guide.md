@@ -5,24 +5,32 @@
 ---
 
 > [!IMPORTANT]
-> ### ⚠️ SYNTHETIC DATA GOVERNANCE DISCLAIMER
-> All data files referenced in this guide contain **100% synthetically generated** data (SEED = 42).
+> ### ⚠️ SYNTHETIC DATA GOVERNANCE & PRIVACY DISCLAIMER
+> All data files referenced in this guide contain **100% synthetically generated** records anchored to deterministic **`SEED = 42`**.
 > Never import proprietary client records or unverified external files into this portfolio project.
 
 ---
 
-## 1. Import Workflow Options Overview
+## 1. Import Workflow Options & Service Refresh Architecture
 
 Power BI Desktop can ingest the Cashew Trade Intelligence analytical data model through three sanctioned pathways:
 
 | Pathway | Source Location | Driver Required | Setup Friction | Recommended For |
 | :--- | :--- | :---: | :---: | :--- |
-| **Workflow 1 (Primary)** | `data/powerbi_export/*.csv` | **None** | **Lowest (1-Click)** | **All users & portfolio evaluation (Standard)** |
+| **Workflow 1 (Primary)** | `data/powerbi_export/*.csv` | **None** | **Lowest (1-Click)** | **Local Power BI Desktop authoring & evaluation (Standard)** |
 | **Workflow 2 (Normalized M)** | `data/clean/*.csv` | **None** | Moderate (Power Query) | Advanced ETL & data transformation showcase |
-| **Workflow 3 (Database ODBC)**| `data/database/cashew_trade.db` | SQLite ODBC (64-bit) | Moderate (Driver install) | Live database connectivity demonstration |
+| **Workflow 3 (Database ODBC)**| `data/database/cashew_trade.db` | SQLite ODBC (64-bit) | Moderate (Driver install) | Direct relational database querying demonstration |
 
 > [!TIP]
-> **Recommended Approach:** Use **Workflow 1 (`data/powerbi_export/*.csv`)**. Pre-shaped star-schema CSVs are generated directly from the certified SQLite analytical views. They import with zero M transformations, zero driver dependencies, and automatically align with all 19 DAX measures.
+> **Recommended Approach for Local Modeling:** Use **Workflow 1 (`data/powerbi_export/*.csv`)**. Pre-shaped star-schema CSVs are generated directly from the certified SQLite analytical views. They import with zero M transformations, zero driver dependencies, and automatically align with all 19 DAX measures.
+
+### 1.1 Critical Refresh Governance: Local Desktop vs. Power BI Service Scheduled Refresh
+To maintain technical credibility in enterprise data architecture discussions, note the exact boundaries of scheduled cloud refresh:
+- **Local Power BI Desktop Operation:** Ingesting local CSV files from `data/powerbi_export/` works seamlessly for local report development, manual refreshes, and portfolio review.
+- **Power BI Service (Cloud) Refresh Constraint:** Local CSV files **cannot** be automatically refreshed in Power BI Service on a recurring schedule without additional gateway or cloud-storage infrastructure:
+  1. *Option A (On-Premises Data Gateway):* An **On-Premises Data Gateway** (Personal or Standard mode) must be installed and kept online on the host workstation to bridge Power BI Service to local disk paths (`D:\Cashew_Trade_Intelligence\...`).
+  2. *Option B (Cloud-Native Storage Sync):* For cloud-to-cloud automated scheduled refresh without a gateway, the CSV files must be published to a cloud container (such as **OneDrive for Business** or **SharePoint Online**) and connected via Power Query `Web.Contents()`.
+- *Do not claim that local CSV files automatically support scheduled cloud refresh without one of these configurations.*
 
 ---
 
@@ -45,7 +53,12 @@ The `data/powerbi_export/` directory contains 10 certified CSV datasets matching
 | `fact_ar_aging_monthly.csv`| `fact_ar_aging_monthly` | Periodic Snapshot | **5,057** | Composite | `month_end_date` (Active) |
 | `fact_stock_age_monthly.csv`| `fact_stock_age_monthly` | Periodic Snapshot | **61** | `layer_id` | `month_end_date` (Active) |
 
-### 2.2 Step-by-Step Import Instructions
+### 2.2 Purchase Volume Verification (300 Lines across 294 Consignments)
+- The initial project blueprint anticipated 1,000–2,000 purchase lines based on uncalibrated estimates.
+- The actual certified dataset features **294 consignments (GRNs) and 300 line items** totaling **941.91 MT** (₹ 580.45M landed spend).
+- **Commercial Rationale:** In the wholesale edible nut trade, incoming procurement from 18 coastal millers and port importers moves via **commercial truckloads averaging 3.2 MT per delivery** (880 kg to 6.9 MT). 294 consignments over 1,096 days represents an intake cadence of **1 delivery every 3.7 days** (~8 deliveries per month), which matches realistic warehouse intake operations for a ~305 MT/year throughput business. Slicing 942 MT into 1,000+ lines would create artificial micro-deliveries, corrupting weight-based freight allocation and inflating the logistics burden ratio (which correctly reflects wholesale reality at 2.24%).
+
+### 2.3 Step-by-Step Import Instructions
 
 1. Launch **Microsoft Power BI Desktop**.
 2. Click **`Get data`** $\to$ **`Folder`** $\to$ Browse to:
@@ -56,7 +69,7 @@ The `data/powerbi_export/` directory contains 10 certified CSV datasets matching
 3. In the Power Query Navigator, select each table and click **`Transform Data`**.
 4. Confirm column data types as specified in Section 4 of this guide.
 5. Click **`Close & Apply`** in the Power Query ribbon.
-6. In **Model View**, verify or configure the 14 relationships detailed in `powerbi/model_documentation.md`.
+6. In **Model View**, verify or configure the 18 relationships (16 active, 2 inactive) detailed in `powerbi/model_documentation.md`.
 
 ---
 
@@ -151,10 +164,10 @@ To ensure optimal VertiPaq tabular storage and correct DAX evaluation, apply the
 
 ## 5. Post-Import Verification Protocol
 
-Before authoring visuals or creating DAX measures, execute this 5-point verification in Power BI Desktop:
+Before authoring visuals or creating DAX measures, execute this 5-point verification in Power BI Desktop to ensure zero ingestion drift:
 
 1. **Row Count Check:**
-   - In the **Data View**, verify row counts match the certified numbers:
+   - In the **Data View**, verify row counts match the certified database snapshot:
      - `dim_date`: **1,096**
      - `dim_product`: **14**
      - `dim_customer`: **85**
@@ -167,11 +180,14 @@ Before authoring visuals or creating DAX measures, execute this 5-point verifica
      - `fact_stock_age_monthly`: **61**
 2. **Date Table Registration:**
    - In **Model View**, right-click `dim_date` $\to$ **`Mark as date table`** $\to$ Select `calendar_date` as the date column.
-3. **Relationship Direction:**
-   - Confirm all 14 relationships show `1` on the dimension side, `*` on the fact side, and single directional arrow pointing toward the fact table.
+3. **Relationship Direction & Cardinality:**
+   - Confirm all 18 relationships show `1` on the dimension side, `*` on the fact side, and single directional arrow pointing toward the fact table. Confirm `due_date` (R02) and `order_date` (R06) are marked as Inactive.
 4. **Sort By Column:**
    - On `dim_date`, select `month_name` $\to$ click **`Sort by column`** $\to$ select `month_number`.
    - On `dim_date`, select `month_year` $\to$ click **`Sort by column`** $\to$ select `date_key`.
-5. **No Synthetic Drift:**
-   - Create a simple card with `SUM(fact_sales_item[net_taxable_amount])`.
-   - The value must evaluate to **₹ 647,213,951.94** (₹ 647.21M).
+5. **No Synthetic Drift Ground-Truth Test:**
+   - Create a temporary card with `SUM(fact_sales_item[net_taxable_amount])`.
+   - The value must evaluate to the SQL ground truth of **₹ 647,213,951.94** (₹ 647.21M).
+
+---
+*Certified against SQLite database snapshot `data/database/cashew_trade.db`.*

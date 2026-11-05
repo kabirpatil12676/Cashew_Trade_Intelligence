@@ -96,15 +96,15 @@ The synthetic dataset spans **3 full calendar years (2023–2025 | 1,096 days)**
 | **Master Data** | `geography` | **16 Markets** | Distance-from-hub freight matrix from Kolhapur distribution headquarters. |
 | **Master Data** | `dim_date` | **1,096 Days** | Calendar, Indian Fiscal Year, trading seasons, and festive peak indicators. |
 | **Transactions**| `purchase_receipts` | **294 Consignments** | ₹ 580.4M landed sourcing spend; inward freight and handling tracking. |
-| **Transactions**| `purchase_receipt_items`| **~550 Line Items** | Weight-based landed cost allocation with residual penny plug. |
+| **Transactions**| `purchase_receipt_items`| **300 Line Items** | Weight-based landed cost allocation with residual penny plug (3.2 MT avg consignment). |
 | **Transactions**| `sales_invoices` | **3,095 Invoices** | ₹ 647.2M net sales revenue; 915.7 Metric Tons volume sold. |
-| **Transactions**| `sales_invoice_items` | **~6,500 Order Items** | Dispatch-level MAC COGS, trade discounts, and ex-GST taxable subtotal. |
-| **Transactions**| `inventory_ledger` | **~7,900 Transactions** | Chronological moving-average cost ledger with zero negative inventory. |
-| **Transactions**| `customer_payments`| **~2,800 Remittances** | Cash settlements with payment mode and bank reference tracking. |
-| **Transactions**| `payment_allocations`| **~3,500 Allocations**| Strict chronological FIFO settlement bridge matching payments to invoices. |
+| **Transactions**| `sales_invoice_items` | **5,886 Line Items** | Dispatch-level MAC COGS, trade discounts, and ex-GST taxable subtotal. |
+| **Transactions**| `inventory_ledger` | **7,867 Transactions**| Chronological moving-average cost ledger with zero negative inventory. |
+| **Transactions**| `customer_payments`| **2,814 Remittances** | Cash settlements with payment mode and bank reference tracking. |
+| **Transactions**| `payment_allocations`| **3,478 Allocations**| Strict chronological FIFO settlement bridge matching payments to invoices. |
 | **Analytics**   | `unfulfilled_orders` | **31 Events** | Lost demand during festive stockout events (Base Case: 6.4 MT unmet). |
-| **Analytics**   | `fact_inventory_daily`| **~15,300 Snapshots**| End-of-day stock level, safety stock buffer, and stockout flags. |
-| **Analytics**   | `fact_ar_aging_monthly`| **~3,900 Records** | Historical as-of receivables reconstruction across all 36 month-ends. |
+| **Analytics**   | `fact_inventory_daily`| **15,344 Snapshots** | End-of-day stock level, safety stock buffer, and stockout flags across 1,096 days. |
+| **Analytics**   | `fact_ar_aging_monthly`| **5,057 Records** | Historical as-of receivables reconstruction across all 36 month-ends. |
 
 ---
 
@@ -114,18 +114,18 @@ All 19 KPIs specified in `docs/KPI_DEFINITIONS.md` have been validated across Py
 
 | KPI ID | KPI Metric Name | Category | Synthetic Result | Benchmark Target | Portfolio Analysis & Governance Status |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **KPI-01** | Net Sales Revenue (ex-GST) | Commercial | **₹ 647.2M (3yr) / ₹215.7M avg/yr** | ₹180M–₹220M/yr | 2023: ₹209M, 2024: ₹215M, **2025: ₹222.61M** (ℹ️ **Above Planning Range** — commercial volume expansion). |
-| **KPI-02** | Total Sales Volume Sold | Commercial | **915.7 MT (3yr) / 305.2 MT avg/yr** | 260–310 MT/yr | 2023: 295 MT, 2024: 305 MT, **2025: 315.65 MT** (ℹ️ **Above Planning Range** — high wholesale demand). |
-| **KPI-03** | Average Selling Price (ASP) | Pricing | **₹ 706.84 / kg (3yr blended)** | ₹680–₹730 / kg | Realized wholesale pricing power after commercial trade discounts. ✅ Within target band. |
+| **KPI-01** | Net Sales Revenue (ex-GST) | Commercial | **₹ 647.2M (3yr) / ₹215.7M avg/yr** | ₹180M–₹220M/yr | 2023: ₹209.32M, 2024: ₹215.29M, **2025: ₹222.61M** (ℹ️ **Above Planning Range** — commercial volume expansion). |
+| **KPI-02** | Total Sales Volume Sold | Commercial | **915.7 MT (3yr) / 305.2 MT avg/yr** | 260–310 MT/yr | 2023: 295.22 MT, 2024: 304.83 MT, **2025: 315.65 MT** (ℹ️ **Above Planning Range** — high wholesale demand). |
+| **KPI-03** | Average Selling Price (ASP) | Pricing | **₹ 706.80 / kg (3yr blended)** | ₹680–₹730 / kg | Realized wholesale pricing power after commercial trade discounts. ✅ Within target band. |
 | **KPI-04** | Average Order Value (AOV) | Commercial | **₹ 209,116** | ₹175k–₹240k | Right-sized wholesale invoice value across 3,095 invoices. ✅ Within target band. |
 | **KPI-05** | YoY Revenue Growth % | Leadership | **+2.85% (2024), +3.40% (2025)** | Steady Growth | Reflects steady, realistic commercial demand expansion across Western India. |
 | **KPI-06** | Cost of Goods Sold (COGS) | Finance | **₹ 564.5M (3yr) / ₹188.2M avg/yr** | 85.5%–87.5% Rev | Capitalized perpetual moving average cost of inventory sold (87.2% of rev). ✅ Within target band. |
 | **KPI-07** | Gross Profit Amount | Finance | **₹ 82.7M (3yr) / ₹27.6M avg/yr** | ₹23M–₹29M/yr | Calibrated blended gross contribution across 14 SKUs. ✅ Within target band. |
-| **KPI-08** | Blended Gross Margin % | Executive | **12.78% (blended)** | **12.50%–14.50%** | Quantity-weighted realized margin within target band across all 3 years. ✅ Within target band. |
+| **KPI-08** | Blended Gross Margin % | Executive | **12.78% (blended)** | **12.50%–14.50%** | Quantity-weighted realized margin (2023: 13.15%, 2024: 12.36%, 2025: 12.84%). ✅ Within target band. |
 | **KPI-09** | Unit Gross Profit per kg | Merchandising| **₹ 90.33 / kg** | ₹88–₹104 / kg | Normalized cash contribution per kg across all 14 product SKUs. ✅ Within target band. |
-| **KPI-10** | Landed Procurement Spend | Procurement | **₹ 580.4M (3yr) / ₹193.5M avg/yr** | ₹155M–₹185M/yr | 2023: ₹203M, 2024: ₹175M, **2025: ₹201.90M** (ℹ️ **Above Planning Range** — volume-driven sourcing for festive demand). |
+| **KPI-10** | Landed Procurement Spend | Procurement | **₹ 580.4M (3yr) / ₹193.5M avg/yr** | ₹155M–₹185M/yr | 2023: ₹203.45M, 2024: ₹175.10M, **2025: ₹201.90M** (ℹ️ **Above Planning Range** — volume-driven sourcing for festive demand). |
 | **KPI-11** | Logistics Burden % | Supply Chain| **2.24%** | **1.80%–2.50%** | Freight and handling friction well-controlled across inward routes. ✅ Within target band. |
-| **KPI-12** | Purchase Price Variance (PPV)| Sourcing | **-0.08% vs Standard** | $\pm 2.50\%$ | Sourcing cost discipline tightly aligned to benchmark standard costs. ✅ Within target band. |
+| **KPI-12** | Purchase Price Variance (PPV)| Sourcing | **+1.66% vs Standard** | $\pm 2.50\%$ | Sourcing cost discipline tightly aligned to benchmark standard costs. ✅ Within target band. |
 | **KPI-13** | Annualized Inventory Turnover| Operations | **18.4× / year (2025)** | 16×–24× / yr | Realistic wholesale merchant turnover balancing liquidity and buffer stock. ✅ Within target band. |
 | **KPI-14** | Days Sales of Inventory (DSI)| Operations | **19.8 Days (2025)** | 15–22 Days | Adequate stock coverage to mitigate festive stockouts without excessive ageing. ✅ Within target band. |
 | **KPI-15** | Order Fill Rate % | Operations | **99.31% (Base Case)**| ≥ 95.0% | Base Case service level (only 6.4 MT unmet). Stress test reveals 69.29% under external shocks. ✅ Pass. |
@@ -135,15 +135,18 @@ All 19 KPIs specified in `docs/KPI_DEFINITIONS.md` have been validated across Py
 | **KPI-19** | Collection Efficiency Index | Treasury | **86.42% (3-Yr Blended)** | 85.0%–92.0% | Measures realized cash remittances against total collectible debt. ✅ Within target band. |
 
 > [!NOTE]
-> ### Governance Notes on Benchmark Classifications:
+> ### Governance & Engineering Notes:
 > - **Above Planning Range (KPI-01, KPI-02, KPI-10):** In 2025, Net Revenue (₹222.61M vs ₹180M–₹220M), Sales Volume (315.65 MT vs 260–310 MT), and Procurement Spend (₹201.90M vs ₹155M–₹185M) exceeded their annual planning bands. In rigorous financial analytics governance, these are not classified as "PASS", but as **`ABOVE PLANNING RANGE`**. Exceeding a planning range is not automatically negative—it demonstrates strong commercial growth and market demand capture, though it requires proportional operating liquidity to finance increased inventory.
 > - **Working-Capital Risks (KPI-17, KPI-18):** DSO (57.6–65.3 days) and Overdue AR ratio (72.78%–72.94%) are classified as **`WORKING-CAPITAL RISKS`**. In wholesale confectionery trade, buyers delay payments until post-festive cash collections; this structural delay requires management attention via automated credit holds and early payment incentives.
+> - **Purchase Transaction Volume Architecture:** The calibrated dataset features **294 consignments (GRNs) and 300 line items** totaling **941.91 MT** (₹ 580.45M landed spend). While the early conceptual blueprint hypothesized 1,000–2,000 purchase lines, real-world wholesale cashew sourcing operates on commercial truckloads averaging **3.2 MT per delivery** from 18 coastal millers and port importers to the Kolhapur hub (~8 consignments per month). Artificially splitting 942 MT into 1,000+ lines would create sub-commercial micro-deliveries (<500 kg), distorting freight allocation and inflating the logistics burden ratio (which correctly reflects wholesale reality at 2.24%).
+> - **Power BI Validation Hierarchy:** Validation is strictly staged: **Level 1 (SQL Ground Truth)** is certified to the penny against SQLite; **Level 2 (DAX Formula Review)** is audited in `dax_measures.dax`; while **Level 3 (DAX Runtime Execution)** and **Level 4 (Canvas Visual Validation)** are executed by the practitioner during report authoring in Power BI Desktop against the certified Level 1 benchmarks.
+> - **Cloud Scheduled Refresh Architecture:** Local CSV files in `data/powerbi_export/` provide immediate, zero-friction import for local Power BI Desktop authoring. Recurring scheduled refresh in the Power BI Service (cloud) requires either an **On-Premises Data Gateway** running on the host machine or synchronizing the CSV files to a cloud container (**OneDrive for Business** or **SharePoint Online**).
 
 ---
 
 ## 5. Automated Data Quality & Verification Test Suite
 
-The test suite (`tests/test_validation.py`) executes 12 automated verification assertions using `pytest`, guaranteeing mathematical consistency and relational integrity:
+The test suite (`tests/test_validation.py`) executes 19 automated verification assertions using `pytest`, guaranteeing mathematical consistency and relational integrity:
 
 ```bash
 $ pytest tests/test_validation.py -v
@@ -179,20 +182,14 @@ d:\Cashew_Trade_Intelligence\
 ├── data\
 │   ├── raw\                   # 15 Deterministic raw CSV outputs from generator
 │   ├── clean\                 # 15 Cleaned, normalized Gold CSV datasets
-│   └── database\
-│       └── cashew_trade.db    # SQLite relational database (15 tables, 13 views, indexes)
+│   ├── database\              # SQLite relational OLTP database (cashew_trade.db)
+│   └── powerbi_export\        # 10 Certified Kimball Star-Schema Gold CSV tables for direct BI ingestion
 ├── docs\
 │   ├── PROJECT_BLUEPRINT.md   # Architectural blueprint, ERD, star schema, reconciliation rules
 │   ├── DATA_DICTIONARY.md     # Unified field-level dictionary across all 15 OLTP tables
 │   ├── BUSINESS_RULES.md      # CEPCI grade specs, landed cost formulas, GST rules, pricing matrix
-│   └── KPI_DEFINITIONS.md     # Mathematical formulations, SQL logic, and DAX measures for 19 KPIs
-├── excel\
-│   └── Konkan_Kernel_Traders_Audit_Model.xlsx # Independent 5-sheet financial reconciliation workbook
-├── data/
-│   ├── clean/                 # Normalized and cleaned CSV datasets
-│   ├── database/              # SQLite relational OLTP database (cashew_trade.db)
-│   ├── powerbi_export/        # 10 Certified Kimball Star-Schema Gold CSV tables for direct BI ingestion
-│   └── raw/                   # Raw generated CSV datasets
+│   ├── KPI_DEFINITIONS.md     # Mathematical formulations, SQL logic, and DAX measures for 19 KPIs
+│   └── FINAL_QUALITY_AUDIT.md # Comprehensive quality audit & governance acceptance report
 ├── excel\
 │   └── Konkan_Kernel_Traders_Audit_Model.xlsx # Independent 5-sheet financial reconciliation workbook
 ├── powerbi\

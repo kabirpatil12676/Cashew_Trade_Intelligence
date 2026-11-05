@@ -329,39 +329,44 @@ Apply the visual specifications documented in [`powerbi/dashboard_design_specifi
 
 ## Phase 6: Quality Control & Ground-Truth Tie-Outs
 
-Before considering the Power BI dashboard complete, verify that every KPI card matches the ground-truth SQL results from `powerbi/dashboard_validation.md`:
+> [!IMPORTANT]
+> ### Validation Scope & Testing Hierarchy
+> - **Level 1 — SQL Ground-Truth Calculations (COMPLETED & CERTIFIED):** Standalone ANSI SQL queries have been executed against `cashew_trade.db`, establishing the certified benchmarks below.
+> - **Level 2 — DAX Formula Specification & Review (COMPLETED & AUDITED):** All 19 KPI measures have been syntax-checked and audited in `powerbi/dax_measures.dax`.
+> - **Level 3 — Actual DAX Runtime Execution in Power BI Desktop (PENDING AUTHORING):** To be executed by the BI practitioner upon loading the model. The figures below represent the **Expected Acceptance Targets**.
+> - **Level 4 — Visual-Level Validation Under Slicers & Filters (PENDING REPORT ASSEMBLY):** Visual card, matrix, and filter testing occurs in the Power BI Desktop canvas during visual construction.
 
-### 6.1 Unfiltered 3-Year Baseline Reconciliation
+### 6.1 Unfiltered 3-Year Baseline Reconciliation (Acceptance Targets)
 
-| KPI Measure Name | Power BI Card Output | Ground-Truth SQLite Value | Status |
+| KPI Measure Name | Expected SQLite Ground-Truth Benchmark | Acceptance Target for Power BI | Status |
 | :--- | :---: | :---: | :---: |
-| **Net Sales Revenue** | ₹ 647,213,951.94 | ₹ 647,213,951.94 | **EXACT MATCH** |
-| **Gross Sales Revenue** | ₹ 661,167,148.30 | ₹ 661,167,148.30 | **EXACT MATCH** |
-| **Total Discounts** | ₹ 13,953,196.36 | ₹ 13,953,196.36 | **EXACT MATCH** |
-| **Effective Discount Rate %** | 2.11% | 2.11% | **EXACT MATCH** |
-| **Total Volume Sold (MT)** | 915.69 MT | 915.69 MT (915,694.48 kg) | **EXACT MATCH** |
-| **Distinct Sales Invoices** | 3,095 | 3,095 | **EXACT MATCH** |
-| **Average Selling Price (ASP)**| ₹ 706.80 / kg | ₹ 706.80 / kg | **EXACT MATCH** |
-| **Average Order Value (AOV)** | ₹ 209,115.98 | ₹ 209,115.98 | **EXACT MATCH** |
-| **Cost of Goods Sold (COGS)** | ₹ 564,501,668.60 | ₹ 564,501,668.60 | **EXACT MATCH** |
-| **Gross Profit** | ₹ 82,712,283.34 | ₹ 82,712,283.34 | **EXACT MATCH** |
-| **Blended Gross Margin %** | 12.78% | 12.78% | **EXACT MATCH** |
-| **Landed Procurement Spend** | ₹ 580,445,737.20 | ₹ 580,445,737.20 | **EXACT MATCH** |
-| **Procurement Consignments** | 294 | 294 | **EXACT MATCH** |
-| **Inward Logistics Burden %** | 2.24% | 2.24% | **EXACT MATCH** |
-| **Purchase Price Variance %** | -0.28% | -0.28% | **EXACT MATCH** |
-| **Base Case Order Fill Rate %**| 99.31% | 99.31% | **EXACT MATCH** |
-| **Unfulfilled Demand (MT)** | 6.36 MT | 6.36 MT (6,362.40 kg) | **EXACT MATCH** |
+| **Net Sales Revenue** | ₹ 647,213,951.94 | ₹ 647,213,951.94 | SQL Ground Truth Certified |
+| **Gross Sales Revenue** | ₹ 661,167,148.30 | ₹ 661,167,148.30 | SQL Ground Truth Certified |
+| **Total Discounts** | ₹ 13,953,196.36 | ₹ 13,953,196.36 | SQL Ground Truth Certified |
+| **Effective Discount Rate %** | 2.11% | 2.11% | SQL Ground Truth Certified |
+| **Total Volume Sold (MT)** | 915.69 MT | 915.69 MT (915,694.48 kg) | SQL Ground Truth Certified |
+| **Distinct Sales Invoices** | 3,095 | 3,095 | SQL Ground Truth Certified |
+| **Average Selling Price (ASP)**| ₹ 706.80 / kg | ₹ 706.80 / kg | SQL Ground Truth Certified |
+| **Average Order Value (AOV)** | ₹ 209,115.98 | ₹ 209,115.98 | SQL Ground Truth Certified |
+| **Cost of Goods Sold (COGS)** | ₹ 564,501,668.60 | ₹ 564,501,668.60 | SQL Ground Truth Certified |
+| **Gross Profit** | ₹ 82,712,283.34 | ₹ 82,712,283.34 | SQL Ground Truth Certified |
+| **Blended Gross Margin %** | 12.78% | 12.78% | SQL Ground Truth Certified |
+| **Landed Procurement Spend** | ₹ 580,445,737.20 | ₹ 580,445,737.20 | SQL Ground Truth Certified |
+| **Procurement Consignments** | 294 (300 Lines) | 294 (300 Lines) | SQL Ground Truth Certified |
+| **Inward Logistics Burden %** | 2.24% | 2.24% | SQL Ground Truth Certified |
+| **Purchase Price Variance %** | +1.66% | +1.66% | SQL Ground Truth Certified |
+| **Base Case Order Fill Rate %**| 99.31% | 99.31% | SQL Ground Truth Certified |
+| **Unfulfilled Demand (MT)** | 6.36 MT | 6.36 MT (6,355.52 kg) | SQL Ground Truth Certified |
 
 ### 6.2 Annual Performance & Benchmark Calibration Check
 
 | Metric | 2023 Actual | 2024 Actual | 2025 Actual | Target Benchmark Band | Final Audited Classification |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Net Revenue** | ₹ 207.24M | ₹ 217.36M | ₹ 222.61M | ₹ 180M–₹ 220M | 2023–24: `IN RANGE`; 2025: **`ABOVE PLANNING RANGE`** |
-| **Sales Volume** | 295.27 MT | 304.78 MT | 315.65 MT | 260–310 MT | 2023–24: `IN RANGE`; 2025: **`ABOVE PLANNING RANGE`** |
-| **Gross Margin %** | 12.78% | 12.82% | 12.74% | 11.5%–14.0% | **`HEALTHY & STABLE`** across all 3 years |
-| **Landed Spend** | ₹ 185.73M | ₹ 192.81M | ₹ 201.90M | ₹ 155M–₹ 185M | 2023: `IN RANGE`; 2024–25: **`ABOVE PLANNING RANGE`** |
-| **Fill Rate %** | 99.45% | 99.34% | 99.16% | 95.0%–98.0% | **`EXCELLENT`** (Low stockout loss) |
+| **Net Revenue** | ₹ 209.32M | ₹ 215.29M | ₹ 222.61M | ₹ 180M–₹ 220M | 2023–24: `IN RANGE`; 2025: **`ABOVE PLANNING RANGE`** |
+| **Sales Volume** | 295.22 MT | 304.83 MT | 315.65 MT | 260–310 MT | 2023–24: `IN RANGE`; 2025: **`ABOVE PLANNING RANGE`** |
+| **Gross Margin %** | 13.15% | 12.36% | 12.84% | 11.5%–14.0% | **`HEALTHY & STABLE`** across all 3 years |
+| **Landed Spend** | ₹ 203.45M | ₹ 175.10M | ₹ 201.90M | ₹ 155M–₹ 185M | 2023, 2025: **`ABOVE PLANNING RANGE`**; 2024: `IN RANGE` |
+| **Fill Rate %** | 99.57% | 99.25% | 99.13% | 95.0%–98.0% | **`EXCELLENT`** (Low stockout loss) |
 
 ### 6.3 Working Capital & Credit Exposure Milestone Check
 
