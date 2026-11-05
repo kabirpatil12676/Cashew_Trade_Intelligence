@@ -52,7 +52,7 @@ This repository showcases production analytics engineering best practices using 
 | **Relational Database** | **SQLite 3 (WAL Mode)** | 15 relational tables, strict foreign keys, check constraints, performance indexing. |
 | **Analytical Modeling** | **SQL (ANSI Standard)** | Star schema views (`dim_*`, `fact_*`), CTE-based historical AR replay, 19 KPI queries. |
 | **Financial Reconciliation** | **Microsoft Excel / openpyxl** | Independent 5-sheet workbook cross-verifying MAC, freight plugs, FIFO, and AR aging. |
-| **Business Intelligence** | **Power BI / DAX** | 19 production DAX measures, Kimball star schema, 5-page wireframe layout spec. |
+| **Business Intelligence** | **Power BI / DAX** | 10 certified star-schema CSVs, 19 audited DAX measures, 5-page enterprise dashboard spec & checklist. |
 | **Testing & Quality Control**| **pytest (19/19 Suite)** | Automated reconciliation test suite verifying accounting identities and relational integrity. |
 
 ```mermaid
@@ -188,10 +188,21 @@ d:\Cashew_Trade_Intelligence\
 │   └── KPI_DEFINITIONS.md     # Mathematical formulations, SQL logic, and DAX measures for 19 KPIs
 ├── excel\
 │   └── Konkan_Kernel_Traders_Audit_Model.xlsx # Independent 5-sheet financial reconciliation workbook
+├── data/
+│   ├── clean/                 # Normalized and cleaned CSV datasets
+│   ├── database/              # SQLite relational OLTP database (cashew_trade.db)
+│   ├── powerbi_export/        # 10 Certified Kimball Star-Schema Gold CSV tables for direct BI ingestion
+│   └── raw/                   # Raw generated CSV datasets
+├── excel\
+│   └── Konkan_Kernel_Traders_Audit_Model.xlsx # Independent 5-sheet financial reconciliation workbook
 ├── powerbi\
-│   ├── model_documentation.md # Star schema relationship matrix, cardinalities & ingestion guide
-│   ├── dax_measures.dax       # 19 Production DAX measures organized into display folders
-│   └── dashboard_wireframes.md# 5-Page executive dashboard layout wireframes & visual bindings
+│   ├── model_documentation.md             # Star schema relationship matrix (18 rels), cardinalities & VertiPaq tuning
+│   ├── data_import_guide.md               # Ingestion guide (PowerBI Export CSVs, Power Query M, SQLite ODBC)
+│   ├── dax_measures.dax                   # 19 Audited DAX measures + supporting measures with SQL validation queries
+│   ├── dashboard_design_specification.md  # 5-Page visual design spec, grid coordinates, field bindings & color palette
+│   ├── dashboard_validation.md            # Ground-truth SQL benchmark tie-outs for Power BI acceptance testing
+│   ├── powerbi_implementation_checklist.md# Step-by-step master authoring checklist to assemble report in Power BI Desktop
+│   └── dashboard_wireframes.md            # Visual layout wireframes & concept blueprints
 ├── reports\
 │   ├── data_profiling_report.md # Phase 1 data validation & profile summary report
 │   └── phase2_kpi_report.md     # Phase 2 SQL transformation & KPI baseline report

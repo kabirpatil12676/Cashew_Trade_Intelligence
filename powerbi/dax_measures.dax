@@ -15,60 +15,101 @@
 // DISPLAY FOLDER: 1. Sales & Commercial Revenue
 // =============================================================================
 
-/// KPI-01: Net Sales Revenue (ex-GST)
-/// Primary commercial revenue top-line strictly excluding statutory GST liabilities.
+/// MEASURE: Net Sales Revenue
+/// DEFINITION: Primary commercial revenue top-line strictly excluding statutory GST liabilities.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Fully additive across date, customer, channel, and product dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(net_taxable_amount), 2) FROM fact_sales_item;
 Net Sales Revenue = 
 SUM(fact_sales_item[net_taxable_amount])
 
 
-/// Gross Invoiced Sales Amount (Inclusive of GST and Discounts)
-/// Financial gross billed revenue representing full customer contractual liability.
+/// MEASURE: Gross Billed Sales
+/// DEFINITION: Total customer billed invoice amount including list prices and statutory GST before discounts.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across all conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(gross_amount + gst_amount), 2) FROM fact_sales_item;
 Gross Billed Sales = 
 SUM(fact_sales_item[gross_amount]) + SUM(fact_sales_item[gst_amount])
 
 
-/// Total Commercial Trade Discounts Granted
+/// MEASURE: Total Trade Discounts
+/// DEFINITION: Total commercial trade concessions granted to buyers against catalog list prices.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across date, customer, and product dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(discount_amount), 2) FROM fact_sales_item;
 Total Trade Discounts = 
 SUM(fact_sales_item[discount_amount])
 
 
-/// Blended Trade Discount Rate %
+/// MEASURE: Effective Discount %
+/// DEFINITION: Blended concession percentage conceded relative to gross invoiced sales.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Ratio; dynamically re-evaluates across any slice or context.
+/// SQL VALIDATION: SELECT ROUND(SUM(discount_amount) / SUM(gross_amount) * 100, 2) FROM fact_sales_item;
 Effective Discount % = 
 DIVIDE([Total Trade Discounts], SUM(fact_sales_item[gross_amount]), 0)
 
 
-/// KPI-02: Total Volume Sold in Kilograms
+/// MEASURE: Total Volume Sold (kg)
+/// DEFINITION: KPI-02: Total physical net weight of cashew kernels sold in kilograms.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Fully additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(quantity_kg), 2) FROM fact_sales_item;
 Total Volume Sold (kg) = 
 SUM(fact_sales_item[quantity_kg])
 
 
-/// KPI-02b: Total Volume Sold in Metric Tons (MT)
+/// MEASURE: Total Volume Sold (MT)
+/// DEFINITION: KPI-02b: Total physical volume of cashew kernels sold converted to Metric Tons.
+/// FORMAT: Decimal (`#,##0.00 MT`)
+/// FILTER BEHAVIOR: Fully additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(quantity_kg) / 1000.0, 2) FROM fact_sales_item;
 Total Volume Sold (MT) = 
 DIVIDE([Total Volume Sold (kg)], 1000, 0)
 
 
-/// Distinct Wholesale Sales Invoices Billed
+/// MEASURE: Distinct Invoices Billed
+/// DEFINITION: Count of distinct wholesale sales invoices issued.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Non-additive across SKU lines; distinct count per invoice.
+/// SQL VALIDATION: SELECT COUNT(DISTINCT invoice_id) FROM fact_sales_item;
 Distinct Invoices Billed = 
 DISTINCTCOUNT(fact_sales_item[invoice_id])
 
 
-/// Distinct Active Purchasing Customers
+/// MEASURE: Active Purchasing Customers
+/// DEFINITION: Count of distinct customer accounts with at least one invoiced sale in the context.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Distinct count; non-additive across time periods.
+/// SQL VALIDATION: SELECT COUNT(DISTINCT customer_id) FROM fact_sales_item;
 Active Purchasing Customers = 
 DISTINCTCOUNT(fact_sales_item[customer_id])
 
 
-/// KPI-03: Realized Average Selling Price (ASP) per kg
-/// Realized ex-GST revenue earned per unit weight after commercial trade discounts.
+/// MEASURE: Average Selling Price (ASP)
+/// DEFINITION: KPI-03: Realized ex-GST revenue earned per unit weight after commercial trade discounts.
+/// FORMAT: Currency (`₹#,##0.00 / kg`)
+/// FILTER BEHAVIOR: Weighted average pricing ratio across grades and timeframes.
+/// SQL VALIDATION: SELECT ROUND(SUM(net_taxable_amount) / SUM(quantity_kg), 2) FROM fact_sales_item;
 Average Selling Price (ASP) = 
 DIVIDE([Net Sales Revenue], [Total Volume Sold (kg)], 0)
 
 
-/// KPI-04: Average Order Value (AOV) per Wholesale Invoice
+/// MEASURE: Average Order Value (AOV)
+/// DEFINITION: KPI-04: Average net ex-GST revenue generated per wholesale sales invoice.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Ratio; respects customer, channel, and timeframe filters.
+/// SQL VALIDATION: SELECT ROUND(SUM(net_taxable_amount) / COUNT(DISTINCT invoice_id), 2) FROM fact_sales_item;
 Average Order Value = 
 DIVIDE([Net Sales Revenue], [Distinct Invoices Billed], 0)
 
 
-/// Revenue in Previous Year (Same Period Last Year)
+/// MEASURE: Revenue Prior Year
+/// DEFINITION: Net Sales Revenue in the identical period of the previous calendar year.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Time-intelligence calculation; shifts active date filter by -1 Year.
+/// SQL VALIDATION: SELECT ROUND(SUM(net_taxable_amount), 2) FROM fact_sales_item WHERE strftime('%Y', invoice_date) = '2023';
 Revenue Prior Year = 
 CALCULATE(
     [Net Sales Revenue],
@@ -76,7 +117,11 @@ CALCULATE(
 )
 
 
-/// KPI-05: Year-over-Year (YoY) Revenue Growth %
+/// MEASURE: YoY Revenue Growth %
+/// DEFINITION: KPI-05: Percentage change in net sales revenue compared to prior year same period.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Time-intelligence comparison; returns BLANK() for initial year (2023).
+/// SQL VALIDATION: SELECT (215287756.29 - 209321133.85) / 209321133.85 * 100;
 YoY Revenue Growth % = 
 VAR CurrentRev = [Net Sales Revenue]
 VAR PriorRev = [Revenue Prior Year]
@@ -88,31 +133,47 @@ DIVIDE(CurrentRev - PriorRev, PriorRev, BLANK())
 // DISPLAY FOLDER: 2. Profitability & Gross Margin
 // =============================================================================
 
-/// KPI-06: Cost of Goods Sold (COGS)
-/// Capitalized inventory cost of goods sold based on perpetual Moving Weighted-Average Cost (MAC).
+/// MEASURE: Cost of Goods Sold (COGS)
+/// DEFINITION: KPI-06: Capitalized inventory cost of goods sold based on perpetual Moving Weighted-Average Cost (MAC).
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Fully additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(total_cogs_amount), 2) FROM fact_sales_item;
 Cost of Goods Sold (COGS) = 
 SUM(fact_sales_item[total_cogs_amount])
 
 
-/// KPI-07: Gross Profit Amount (INR)
-/// Absolute gross trading cash margin after deducting landed kernel acquisition costs.
+/// MEASURE: Gross Profit Amount
+/// DEFINITION: KPI-07: Absolute gross trading cash margin after deducting landed kernel acquisition costs.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(line_gross_profit), 2) FROM fact_sales_item;
 Gross Profit Amount = 
 [Net Sales Revenue] - [Cost of Goods Sold (COGS)]
 
 
-/// KPI-08: Blended Realized Gross Margin %
-/// Core indicator of commercial pricing power and trade efficiency. Target band: 12.50% - 14.50%.
+/// MEASURE: Gross Margin %
+/// DEFINITION: KPI-08: Blended realized gross margin percentage. Target planning band: 12.50% - 14.50%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Quantity-weighted margin ratio across any dimension slice.
+/// SQL VALIDATION: SELECT ROUND(SUM(line_gross_profit) / SUM(net_taxable_amount) * 100, 2) FROM fact_sales_item;
 Gross Margin % = 
 DIVIDE([Gross Profit Amount], [Net Sales Revenue], 0)
 
 
-/// KPI-09: Unit Cash Gross Contribution per kg
-/// Absolute gross cash contribution generated per kilogram sold.
+/// MEASURE: Gross Profit per kg
+/// DEFINITION: KPI-09: Unit cash gross contribution generated per kilogram sold.
+/// FORMAT: Currency (`₹#,##0.00 / kg`)
+/// FILTER BEHAVIOR: Unit margin ratio across SKUs, channels, and time periods.
+/// SQL VALIDATION: SELECT ROUND(SUM(line_gross_profit) / SUM(quantity_kg), 2) FROM fact_sales_item;
 Gross Profit per kg = 
 DIVIDE([Gross Profit Amount], [Total Volume Sold (kg)], 0)
 
 
-/// Realized Cost per Kilogram Sold
+/// MEASURE: Realized COGS per kg
+/// DEFINITION: Average capitalized MAC inventory acquisition cost per kilogram sold.
+/// FORMAT: Currency (`₹#,##0.00 / kg`)
+/// FILTER BEHAVIOR: Weighted unit cost ratio.
+/// SQL VALIDATION: SELECT ROUND(SUM(total_cogs_amount) / SUM(quantity_kg), 2) FROM fact_sales_item;
 Realized COGS per kg = 
 DIVIDE([Cost of Goods Sold (COGS)], [Total Volume Sold (kg)], 0)
 
@@ -121,54 +182,92 @@ DIVIDE([Cost of Goods Sold (COGS)], [Total Volume Sold (kg)], 0)
 // DISPLAY FOLDER: 3. Procurement & Landed Cost Dynamics
 // =============================================================================
 
-/// Total Purchased Weight in Kilograms
+/// MEASURE: Total Inward Purchased (kg)
+/// DEFINITION: Total physical weight of raw cashew consignments received into warehouse in kg.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Additive across supplier, date, and product dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(quantity_kg), 2) FROM fact_purchase_item;
 Total Inward Purchased (kg) = 
 SUM(fact_purchase_item[quantity_kg])
 
 
-/// Total Purchased Weight in Metric Tons
+/// MEASURE: Total Inward Purchased (MT)
+/// DEFINITION: Total physical weight of cashew purchases received converted to Metric Tons.
+/// FORMAT: Decimal (`#,##0.00 MT`)
+/// FILTER BEHAVIOR: Additive across supplier, date, and product dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(quantity_kg) / 1000.0, 2) FROM fact_purchase_item;
 Total Inward Purchased (MT) = 
 DIVIDE([Total Inward Purchased (kg)], 1000, 0)
 
 
-/// Total Cashew Kernel Base Spend (Excluding Freight & Handling)
+/// MEASURE: Total Base Procurement Spend
+/// DEFINITION: Total purchase subtotal paid for cashew kernels excluding inward freight and handling.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(base_amount), 2) FROM fact_purchase_item;
 Total Base Procurement Spend = 
 SUM(fact_purchase_item[base_amount])
 
 
-/// Total Inward Freight Charges Allocated
+/// MEASURE: Total Allocated Freight
+/// DEFINITION: Inward transport freight charges allocated by weight across consignment lines.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(allocated_freight), 2) FROM fact_purchase_item;
 Total Allocated Freight = 
 SUM(fact_purchase_item[allocated_freight])
 
 
-/// Total Inward Handling Charges Allocated
+/// MEASURE: Total Allocated Handling
+/// DEFINITION: Inward unloading and warehouse labor charges allocated by weight across consignment lines.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(allocated_handling), 2) FROM fact_purchase_item;
 Total Allocated Handling = 
 SUM(fact_purchase_item[allocated_handling])
 
 
-/// Total Logistics Incurred (Freight + Handling)
+/// MEASURE: Total Logistics Friction Spend
+/// DEFINITION: Total inward logistics friction cost (allocated freight + allocated handling).
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(allocated_freight + allocated_handling), 2) FROM fact_purchase_item;
 Total Logistics Friction Spend = 
 [Total Allocated Freight] + [Total Allocated Handling]
 
 
-/// KPI-10: Total Landed Procurement Spend
-/// Cash committed to acquiring kernel stock, including freight and unloading labor.
+/// MEASURE: Total Landed Procurement Spend
+/// DEFINITION: KPI-10: Total cash committed to acquiring kernel inventory, including freight and handling.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(landed_cost_amount), 2) FROM fact_purchase_item;
 Total Landed Procurement Spend = 
 SUM(fact_purchase_item[landed_cost_amount])
 
 
-/// Average Landed Sourcing Cost per Kilogram
+/// MEASURE: Average Landed Sourcing Cost
+/// DEFINITION: Average landed unit cost per kilogram of cashew kernels procured.
+/// FORMAT: Currency (`₹#,##0.00 / kg`)
+/// FILTER BEHAVIOR: Weighted unit sourcing cost ratio.
+/// SQL VALIDATION: SELECT ROUND(SUM(landed_cost_amount) / SUM(quantity_kg), 2) FROM fact_purchase_item;
 Average Landed Sourcing Cost = 
 DIVIDE([Total Landed Procurement Spend], [Total Inward Purchased (kg)], 0)
 
 
-/// KPI-11: Freight & Handling Logistics Burden %
-/// Ratio of inward transport and unloading cost relative to base cashew purchase value.
+/// MEASURE: Logistics Burden %
+/// DEFINITION: KPI-11: Ratio of inward transport and unloading cost relative to base cashew purchase value. Target: 1.80% - 2.50%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Weighted cost friction ratio across routes and suppliers.
+/// SQL VALIDATION: SELECT ROUND(SUM(allocated_freight + allocated_handling) / SUM(base_amount) * 100, 4) FROM fact_purchase_item;
 Logistics Burden % = 
 DIVIDE([Total Logistics Friction Spend], [Total Base Procurement Spend], 0)
 
 
-/// Sourcing Standard Cost Benchmark Value
+/// MEASURE: Benchmark Standard Spend
+/// DEFINITION: Theoretical procurement spend if all kernels were purchased at benchmark standard cost.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Re-evaluates standard cost per SKU across purchased quantities.
+/// SQL VALIDATION: SELECT ROUND(SUM(quantity_kg * standard_cost_inr), 2) FROM fact_purchase_item;
 Benchmark Standard Spend = 
 SUMX(
     fact_purchase_item,
@@ -176,8 +275,11 @@ SUMX(
 )
 
 
-/// KPI-12: Purchase Price Variance (PPV) vs Scenario Benchmark Standard
-/// Evaluates procurement price deviation against standard cost on a quantity-weighted basis.
+/// MEASURE: Purchase Price Variance %
+/// DEFINITION: KPI-12: Evaluates procurement price deviation against standard cost on a quantity-weighted basis. Target: ±2.50%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Quantity-weighted variance ratio vs standard benchmark cost.
+/// SQL VALIDATION: SELECT ROUND(SUM((base_unit_price - standard_cost_inr) * quantity_kg) / SUM(standard_cost_inr * quantity_kg) * 100, 2) FROM fact_purchase_item;
 Purchase Price Variance % = 
 VAR ActualBase = [Total Base Procurement Spend]
 VAR StandardBase = [Benchmark Standard Spend]
@@ -185,12 +287,20 @@ RETURN
 DIVIDE(ActualBase - StandardBase, StandardBase, 0)
 
 
-/// Total Purchase Receipts Handled (GRNs)
+/// MEASURE: Distinct Consignment Receipts
+/// DEFINITION: Total count of Goods Receipt Notes (GRNs) handled at the warehouse.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Distinct count of receipts across suppliers and dates.
+/// SQL VALIDATION: SELECT COUNT(DISTINCT receipt_id) FROM fact_purchase_item;
 Distinct Consignment Receipts = 
 DISTINCTCOUNT(fact_purchase_item[receipt_id])
 
 
-/// Realized Inward Transit Lead Time (Days)
+/// MEASURE: Average Realized Lead Time Days
+/// DEFINITION: Average transit elapsed duration from supplier PO placement to warehouse receipt.
+/// FORMAT: Decimal (`#,#0.0 Days`)
+/// FILTER BEHAVIOR: Average transit duration across consignments.
+/// SQL VALIDATION: SELECT ROUND(AVG(realized_lead_time_days), 1) FROM fact_purchase_item;
 Average Realized Lead Time Days = 
 AVERAGEX(
     fact_purchase_item,
@@ -202,12 +312,20 @@ AVERAGEX(
 // DISPLAY FOLDER: 4. Inventory Valuation & Stock Dynamics
 // =============================================================================
 
-/// Number of Monitored Calendar Days in Selected Context Window
+/// MEASURE: Days In Context
+/// DEFINITION: Number of monitored calendar days in the selected slicer context window.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Row count of active calendar days in `dim_date`.
+/// SQL VALIDATION: SELECT COUNT(DISTINCT calendar_date) FROM dim_date;
 Days In Context = 
 COUNTROWS(dim_date)
 
 
-/// Closing Stock Quantity on Last Selected Date
+/// MEASURE: Closing Stock Quantity (kg)
+/// DEFINITION: Physical ending stock quantity on the final calendar date of the evaluated context.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Non-additive across time; evaluates closing balance on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(closing_stock_kg), 2) FROM fact_inventory_daily WHERE snapshot_date = '2025-12-31';
 Closing Stock Quantity (kg) = 
 CALCULATE(
     SUM(fact_inventory_daily[closing_stock_kg]),
@@ -215,7 +333,11 @@ CALCULATE(
 )
 
 
-/// Closing Stock Valuation on Last Selected Date
+/// MEASURE: Closing Inventory Valuation
+/// DEFINITION: Capitalized stock asset balance on the final calendar date of the evaluated context.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Non-additive across time; evaluates inventory asset value on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(inventory_value), 2) FROM fact_inventory_daily WHERE snapshot_date = '2025-12-31';
 Closing Inventory Valuation = 
 CALCULATE(
     SUM(fact_inventory_daily[inventory_value]),
@@ -223,8 +345,11 @@ CALCULATE(
 )
 
 
-/// Portfolio Average Daily Inventory Asset Value
-/// Evaluates average daily inventory value across all active days in the slicer context.
+/// MEASURE: Average Daily Inventory Value
+/// DEFINITION: Time-weighted average daily inventory asset value across all active days in the context window.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Daily portfolio aggregation averaged over days in context.
+/// SQL VALIDATION: SELECT ROUND(AVG(daily_val), 2) FROM (SELECT snapshot_date, SUM(inventory_value) AS daily_val FROM fact_inventory_daily GROUP BY snapshot_date);
 Average Daily Inventory Value = 
 AVERAGEX(
     VALUES(dim_date[calendar_date]),
@@ -232,8 +357,11 @@ AVERAGEX(
 )
 
 
-/// KPI-13: Period-Matched Annualized Inventory Turnover
-/// Formula: ((Sales COGS in Window / Days) * 365) / Average Daily Inventory Value
+/// MEASURE: Annualized Inventory Turnover
+/// DEFINITION: KPI-13: Normalized rate at which inventory capital is converted through sales. Formula: ((Sales COGS / Days) * 365) / Average Daily Inventory Value.
+/// FORMAT: Decimal (`0.00× / yr`)
+/// FILTER BEHAVIOR: Annualized velocity ratio across any selected date range.
+/// SQL VALIDATION: SELECT ROUND(((SUM(total_cogs_amount) / 1096.0) * 365.0) / 28435065.99, 2) FROM fact_sales_item;
 Annualized Inventory Turnover = 
 VAR PeriodCOGS = [Cost of Goods Sold (COGS)]
 VAR DaysCount = [Days In Context]
@@ -244,8 +372,11 @@ RETURN
 DIVIDE(AnnualizedCOGS, AvgDailyInv, BLANK())
 
 
-/// KPI-14: Period-Matched Days Sales of Inventory (DSI)
-/// Measures average days required to turn over on-hand cashew stock.
+/// MEASURE: Days Sales of Inventory (DSI)
+/// DEFINITION: KPI-14: Average number of days required to turn over the on-hand cashew inventory buffer.
+/// FORMAT: Decimal (`0.0 Days`)
+/// FILTER BEHAVIOR: Days coverage ratio based on period COGS run-rate.
+/// SQL VALIDATION: SELECT ROUND(28435065.99 / (SUM(total_cogs_amount) / 1096.0), 1) FROM fact_sales_item;
 Days Sales of Inventory (DSI) = 
 VAR PeriodCOGS = [Cost of Goods Sold (COGS)]
 VAR DaysCount = [Days In Context]
@@ -255,12 +386,20 @@ RETURN
 DIVIDE(AvgDailyInv, DailyRunRate, BLANK())
 
 
-/// Total Monitored SKU-Days
+/// MEASURE: Total SKU Days Monitored
+/// DEFINITION: Total operational SKU-days evaluated in the snapshot fact table.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Additive across SKU-days in context.
+/// SQL VALIDATION: SELECT COUNT(*) FROM fact_inventory_daily;
 Total SKU Days Monitored = 
 COUNTROWS(fact_inventory_daily)
 
 
-/// Count of SKU-Days with Complete Zero Stock
+/// MEASURE: Zero Stock SKU Days
+/// DEFINITION: Count of operational SKU-days where closing physical stock dropped to zero.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Filtered row count of stockout incidents.
+/// SQL VALIDATION: SELECT COUNT(*) FROM fact_inventory_daily WHERE closing_stock_kg = 0;
 Zero Stock SKU Days = 
 CALCULATE(
     COUNTROWS(fact_inventory_daily),
@@ -268,40 +407,65 @@ CALCULATE(
 )
 
 
-/// KPI-15a: Stockout Rate %
-/// Proportion of operational SKU-days where closing warehouse stock was zero.
+/// MEASURE: Stockout Rate %
+/// DEFINITION: KPI-15a: Proportion of operational SKU-days where closing warehouse stock was zero. Target: < 1.0%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Ratio of zero-stock days to total monitored days.
+/// SQL VALIDATION: SELECT ROUND(COUNT(*) * 100.0 / 15344.0, 2) FROM fact_inventory_daily WHERE closing_stock_kg = 0;
 Stockout Rate % = 
 DIVIDE([Zero Stock SKU Days], [Total SKU Days Monitored], 0)
 
 
-/// Unfulfilled Customer Demand Quantity in kg
+/// MEASURE: Unfulfilled Demand Volume (kg)
+/// DEFINITION: Physical weight of customer orders that could not be dispatched due to stock shortages.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Additive across date, customer, and SKU dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(unmet_qty_kg), 2) FROM fact_unmet_demand;
 Unfulfilled Demand Volume (kg) = 
 SUM(fact_unmet_demand[unmet_qty_kg])
 
 
-/// Unfulfilled Customer Demand Quantity in MT
+/// MEASURE: Unfulfilled Demand Volume (MT)
+/// DEFINITION: Unmet customer demand converted to Metric Tons.
+/// FORMAT: Decimal (`#,##0.00 MT`)
+/// FILTER BEHAVIOR: Additive across conformed dimensions.
+/// SQL VALIDATION: SELECT ROUND(SUM(unmet_qty_kg) / 1000.0, 2) FROM fact_unmet_demand;
 Unfulfilled Demand Volume (MT) = 
 DIVIDE([Unfulfilled Demand Volume (kg)], 1000, 0)
 
 
-/// Total Customer Requested Demand (Fulfilled + Unmet)
+/// MEASURE: Total Requested Demand (kg)
+/// DEFINITION: Total customer demand expressed as fulfilled sales weight plus unfulfilled stockout weight.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Combined demand sum across sales and unmet demand facts.
+/// SQL VALIDATION: SELECT (SELECT SUM(quantity_kg) FROM fact_sales_item) + (SELECT SUM(unmet_qty_kg) FROM fact_unmet_demand);
 Total Requested Demand (kg) = 
 [Total Volume Sold (kg)] + [Unfulfilled Demand Volume (kg)]
 
 
-/// KPI-15b: Order Fill Rate %
-/// Measures commercial service fulfillment performance. Target: >= 97.5%.
+/// MEASURE: Order Fill Rate %
+/// DEFINITION: KPI-15b: Percentage of total customer requested volume fulfilled on time. Target: >= 95.0% (Base Case).
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Fulfillment ratio; defaults to 1.0 (100%) when unmet demand is zero.
+/// SQL VALIDATION: SELECT ROUND(915694.48 / (915694.48 + 6355.52) * 100, 2);
 Order Fill Rate % = 
 DIVIDE([Total Volume Sold (kg)], [Total Requested Demand (kg)], 1.0)
 
 
-/// Theoretical Lost Gross Revenue Foregone from Stockouts
+/// MEASURE: Opportunity Revenue Lost
+/// DEFINITION: Theoretical gross sales revenue foregone at catalog list price due to stock shortages.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive across unfulfilled order events.
+/// SQL VALIDATION: SELECT ROUND(SUM(opportunity_revenue_lost), 2) FROM fact_unmet_demand;
 Opportunity Revenue Lost = 
 SUM(fact_unmet_demand[opportunity_revenue_lost])
 
 
-/// KPI-16: Physical Stock Aged Over 60 Days (kg)
-/// Evaluates high-value whole kernel batches held beyond 60 days.
+/// MEASURE: Aged Stock Over 60d (kg)
+/// DEFINITION: KPI-16: Physical quantity of unsold whole kernel inventory layers held in storage > 60 days.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Evaluates remaining physical layer quantities where layer_age_days > 60 on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE is_aged_over_60d = 1 AND month_end_date = '2025-12-31';
 Aged Stock Over 60d (kg) = 
 CALCULATE(
     SUM(fact_stock_age_monthly[remaining_qty_kg]),
@@ -309,8 +473,11 @@ CALCULATE(
 )
 
 
-/// KPI-16b: Stock Ageing Index %
-/// Ratio of stock aged > 60 days relative to total on-hand physical batch inventory.
+/// MEASURE: Stock Ageing Ratio %
+/// DEFINITION: KPI-16b: Proportion of total on-hand physical stock aged > 60 days. Target: < 8.0%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Ratio of aged layer weight to total layer inventory weight.
+/// SQL VALIDATION: SELECT ROUND(SUM(CASE WHEN is_aged_over_60d = 1 THEN remaining_qty_kg ELSE 0 END) / SUM(remaining_qty_kg) * 100, 2) FROM fact_stock_age_monthly WHERE month_end_date = '2025-12-31';
 Stock Ageing Ratio % = 
 DIVIDE(
     [Aged Stock Over 60d (kg)],
@@ -323,35 +490,58 @@ DIVIDE(
 // DISPLAY FOLDER: 5. Accounts Receivable, Aging & Cash Flow
 // =============================================================================
 
-/// Total As-Of Outstanding Accounts Receivable Balance
-/// Reconstructed open debt as of selected month-end date.
+/// MEASURE: As-Of Open AR
+/// DEFINITION: Total reconstructed unpaid customer debt outstanding as of the selected month-end milestone.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Evaluates open balance on the selected month_end_date in `fact_ar_aging_monthly`.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31';
 As-Of Open AR = 
-SUM(fact_ar_aging_monthly[open_balance])
+CALCULATE(
+    SUM(fact_ar_aging_monthly[open_balance]),
+    LASTDATE(dim_date[calendar_date])
+)
 
 
-/// Total Overdue Accounts Receivable (Days Past Due > 0)
+/// MEASURE: Overdue AR Amount
+/// DEFINITION: Total outstanding customer debt that has breached agreed payment maturity dates (days_past_due > 0).
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Filtered open balance for overdue invoices on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31' AND is_overdue = 1;
 Overdue AR Amount = 
 CALCULATE(
     SUM(fact_ar_aging_monthly[open_balance]),
+    LASTDATE(dim_date[calendar_date]),
     fact_ar_aging_monthly[is_overdue] = 1
 )
 
 
-/// Current Accounts Receivable (Within Contracted Payment Terms)
+/// MEASURE: Current AR Not Due
+/// DEFINITION: Total outstanding customer debt within contracted payment terms (days_past_due <= 0).
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Filtered open balance for current invoices on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31' AND is_overdue = 0;
 Current AR Not Due = 
 CALCULATE(
     SUM(fact_ar_aging_monthly[open_balance]),
+    LASTDATE(dim_date[calendar_date]),
     fact_ar_aging_monthly[is_overdue] = 0
 )
 
 
-/// KPI-18: Accounts Receivable Overdue Ratio %
-/// Proportion of open debtor book that has breached agreed payment maturity dates.
+/// MEASURE: Overdue AR Ratio %
+/// DEFINITION: KPI-18: Proportion of total open customer receivables that is past due. Target: < 15.0%. Classified as WORKING-CAPITAL RISK.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Ratio of overdue debt to total open debt on the evaluated date.
+/// SQL VALIDATION: SELECT ROUND(SUM(CASE WHEN is_overdue = 1 THEN open_balance ELSE 0 END) / SUM(open_balance) * 100, 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31';
 Overdue AR Ratio % = 
 DIVIDE([Overdue AR Amount], [As-Of Open AR], 0)
 
 
-/// Trailing 365-Day Gross Invoiced Sales Denominator for DSO
+/// MEASURE: Trailing 365d Gross Invoiced Sales
+/// DEFINITION: Rolling 365-day total gross invoiced sales (including GST) utilized as the annualized run-rate denominator for DSO.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Evaluates sales over trailing 365 calendar days ending on the selected date.
+/// SQL VALIDATION: SELECT ROUND(SUM(gross_amount + gst_amount), 2) FROM fact_sales_item WHERE invoice_date BETWEEN '2024-01-01' AND '2024-12-31';
 Trailing 365d Gross Invoiced Sales = 
 VAR SelectedDate = MAX(dim_date[calendar_date])
 RETURN
@@ -361,8 +551,11 @@ CALCULATE(
 )
 
 
-/// KPI-17: As-Of Days Sales Outstanding (DSO)
-/// Evaluates average collection delay using as-of open debt against trailing 365-day invoiced sales.
+/// MEASURE: Days Sales Outstanding (DSO)
+/// DEFINITION: KPI-17: Average number of days required to collect credit sales. Formula: Open AR / (Trailing 365d Invoiced Sales / 365). Target: 28 - 35 Days. Classified as WORKING-CAPITAL RISK.
+/// FORMAT: Decimal (`0.0 Days`)
+/// FILTER BEHAVIOR: Ratio of open debt to daily sales run-rate.
+/// SQL VALIDATION: SELECT ROUND(33975000.78 / (226224462.87 / 365.0), 1);
 Days Sales Outstanding (DSO) = 
 VAR OpenAR = [As-Of Open AR]
 VAR TrailingSales = [Trailing 365d Gross Invoiced Sales]
@@ -371,7 +564,11 @@ RETURN
 DIVIDE(OpenAR, DailyRunRate, BLANK())
 
 
-/// Beginning Accounts Receivable Balance at Start of Window
+/// MEASURE: Opening AR
+/// DEFINITION: Beginning outstanding customer receivables balance at the start of the evaluated time window.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Open balance on FIRSTDATE of the evaluated context.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-01-31';
 Opening AR = 
 CALCULATE(
     SUM(fact_ar_aging_monthly[open_balance]),
@@ -379,7 +576,11 @@ CALCULATE(
 )
 
 
-/// Ending Accounts Receivable Balance at End of Window
+/// MEASURE: Ending AR
+/// DEFINITION: Ending outstanding customer receivables balance at the close of the evaluated time window.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Open balance on LASTDATE of the evaluated context.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31';
 Ending AR = 
 CALCULATE(
     SUM(fact_ar_aging_monthly[open_balance]),
@@ -387,7 +588,11 @@ CALCULATE(
 )
 
 
-/// Ending Accounts Receivable Not Yet Due at End of Window
+/// MEASURE: Ending AR Not Due
+/// DEFINITION: Ending outstanding customer debt within contracted payment terms (not overdue) at window close.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Current open balance on LASTDATE.
+/// SQL VALIDATION: SELECT ROUND(SUM(open_balance), 2) FROM fact_ar_aging_monthly WHERE month_end_date = '2024-12-31' AND is_overdue = 0;
 Ending AR Not Due = 
 CALCULATE(
     SUM(fact_ar_aging_monthly[open_balance]),
@@ -396,25 +601,39 @@ CALCULATE(
 )
 
 
-/// Cash Invoiced Credit Sales in Window
+/// MEASURE: Credit Sales In Window
+/// DEFINITION: Total gross billed credit sales issued during the evaluated time window.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Additive sales billed within active date slicer.
+/// SQL VALIDATION: SELECT ROUND(SUM(gross_amount + gst_amount), 2) FROM fact_sales_item WHERE invoice_date BETWEEN '2024-01-01' AND '2024-12-31';
 Credit Sales In Window = 
 CALCULATE(
     SUM(fact_sales_item[gross_amount]) + SUM(fact_sales_item[gst_amount])
 )
 
 
-/// Total Customer Remittance Collections Realized
+/// MEASURE: Calculated Collections
+/// DEFINITION: Total customer cash remittances realized during the period via accounting identity: Opening AR + Credit Sales - Ending AR.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Accounting bridge; evaluates period cash collections.
+/// SQL VALIDATION: SELECT ROUND(27778239.69 + 226224462.87 - 33975000.78, 2);
 Calculated Collections = 
 [Opening AR] + [Credit Sales In Window] - [Ending AR]
 
 
-/// Total Collectible Customer Receivables in Window
+/// MEASURE: Total Collectible Debt
+/// DEFINITION: Total customer debt eligible for collection during the period: Opening AR + Credit Sales - Ending AR Not Yet Due.
+/// FORMAT: Currency (`₹#,##0.00`)
+/// FILTER BEHAVIOR: Collectible denominator for CEI calculation.
+/// SQL VALIDATION: SELECT ROUND(27778239.69 + 226224462.87 - 9247472.52, 2);
 Total Collectible Debt = 
 [Opening AR] + [Credit Sales In Window] - [Ending AR Not Due]
 
 
-/// KPI-19: Collection Efficiency Index (CEI) %
-/// Evaluates collection performance relative to available collectible debt. Target: 85.0% - 92.0%.
+/// MEASURE: Collection Efficiency Index (CEI)
+/// DEFINITION: KPI-19: Evaluates cash collection performance relative to available collectible debt. Target: 85.0% - 92.0%.
+/// FORMAT: Percentage (`0.00%`)
+/// FILTER BEHAVIOR: Efficiency ratio evaluating cash remittance execution.
+/// SQL VALIDATION: SELECT ROUND(220027701.78 / 244755229.04 * 100, 2);
 Collection Efficiency Index (CEI) = 
 DIVIDE([Calculated Collections], [Total Collectible Debt], 0)
-
