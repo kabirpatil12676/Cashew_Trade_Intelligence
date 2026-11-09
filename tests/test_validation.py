@@ -361,3 +361,48 @@ def test_19_annual_volume_in_target_band(clean_data):
             f"Annual volume in {yr}: {mt:.2f} MT is outside target band (260–330 MT). "
             "Check whether scale recalibration was applied."
         )
+
+
+def test_20_sales_quantity_precision():
+    """TEST-20: Regression test for quantity_kg precision across SQLite and Power BI export CSV.
+    Guarantees that total sales volume evaluates to exact 915,694.48 kg (915.69448 MT),
+    and prevents +0.52 kg rounding distortion caused by Int64 whole-number coercion.
+    """
+    import sqlite3
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parents[1]
+    db_path = project_root / "data" / "database" / "cashew_trade.db"
+    csv_path = project_root / "data" / "powerbi_export" / "fact_sales_item.csv"
+
+    # 1. SQLite verification
+    conn = sqlite3.connect(db_path)
+    sql_sum = conn.execute("SELECT SUM(quantity_kg) FROM fact_sales_item").fetchone()[0]
+    conn.close()
+
+    assert abs(sql_sum - 915694.48) < 0.001, (
+        f"SQLite fact_sales_item quantity_kg sum {sql_sum} != 915,694.48 kg"
+    )
+
+    # 2. Power BI export CSV verification
+    if csv_path.exists():
+        df_csv = pd.read_csv(csv_path)
+        csv_sum = df_csv["quantity_kg"].sum()
+        csv_mt = csv_sum / 1000.0
+
+        assert abs(csv_sum - 915694.48) < 0.001, (
+            f"Exported CSV quantity_kg sum {csv_sum} != 915,694.48 kg. "
+            f"Difference: {csv_sum - 915694.48:+.2f} kg"
+        )
+        assert abs(csv_mt - 915.69448) < 0.00001, (
+            f"Exported CSV volume in MT {csv_mt} != 915.69448 MT"
+        )
+
+        # 3. Verify exactly 12 partial-fill rows carry fractional precision
+        non_ints = df_csv[df_csv["quantity_kg"] != df_csv["quantity_kg"].astype(int)]
+        assert len(non_ints) == 12, (
+            f"Expected exactly 12 partial-fill rows with decimals, found {len(non_ints)}"
+        )
+        assert abs(non_ints["quantity_kg"].sum() - 2144.48) < 0.001, (
+            f"Partial-fill decimal sum {non_ints['quantity_kg'].sum()} != 2,144.48 kg"
+        )

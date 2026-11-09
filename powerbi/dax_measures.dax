@@ -474,15 +474,145 @@ CALCULATE(
 
 
 /// MEASURE: Stock Ageing Ratio %
-/// DEFINITION: KPI-16b: Proportion of total on-hand physical stock aged > 60 days. Target: < 8.0%.
+/// DEFINITION: KPI-16b: Proportion of total on-hand physical stock aged > 60 days at the selected month-end snapshot. Target: < 8.0%.
 /// FORMAT: Percentage (`0.00%`)
-/// FILTER BEHAVIOR: Ratio of aged layer weight to total layer inventory weight.
+/// FILTER BEHAVIOR: LASTDATE guard collapses the multi-snapshot table to the single selected month-end date, preventing aggregation of multiple snapshot months. Ratio = aged layer weight / total layer weight on that date.
 /// SQL VALIDATION: SELECT ROUND(SUM(CASE WHEN is_aged_over_60d = 1 THEN remaining_qty_kg ELSE 0 END) / SUM(remaining_qty_kg) * 100, 2) FROM fact_stock_age_monthly WHERE month_end_date = '2025-12-31';
+/// AUDIT NOTE (M-3): The denominator is wrapped in LASTDATE to prevent summation across all 4 snapshot months (Sep–Dec 2025) in the fact_stock_age_monthly table. Without this guard the ratio is severely understated. See docs/INVENTORY_METHODOLOGY_AUDIT.md §6.
 Stock Ageing Ratio % = 
-DIVIDE(
-    [Aged Stock Over 60d (kg)],
+CALCULATE(
+    DIVIDE(
+        CALCULATE(
+            SUM(fact_stock_age_monthly[remaining_qty_kg]),
+            fact_stock_age_monthly[is_aged_over_60d] = 1
+        ),
+        SUM(fact_stock_age_monthly[remaining_qty_kg]),
+        0
+    ),
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+// =============================================================================
+// DISPLAY FOLDER: 4b. Inventory Snapshot Helpers (Page 5 — Inventory & Working Capital)
+// =============================================================================
+// NOTE: fact_inventory_daily contains DAILY snapshots (1 row per SKU per day).
+//       fact_stock_age_monthly contains MONTHLY FIFO lot snapshots (4 month-ends: Sep–Dec 2025).
+//       All closing-balance measures MUST use LASTDATE to avoid summation across time.
+//       All ageing measures MUST use LASTDATE for the same reason.
+// =============================================================================
+
+/// MEASURE: Daily Closing Stock (kg)
+/// DEFINITION: Total physical warehouse stock in kg across all active SKUs on a given day. Designed for time-series line charts where each data point represents one calendar day's portfolio total. Use Closing Stock Quantity (kg) for single-point KPI cards.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Additive within a single snapshot_date; non-additive across dates. Use in a line chart with snapshot_date on the axis — do NOT use in a card without a date filter.
+/// SQL VALIDATION: SELECT snapshot_date, ROUND(SUM(closing_stock_kg), 2) AS daily_total FROM fact_inventory_daily GROUP BY snapshot_date ORDER BY snapshot_date;
+Daily Closing Stock (kg) = 
+SUM(fact_inventory_daily[closing_stock_kg])
+
+
+/// MEASURE: Daily Safety Stock Threshold (kg)
+/// DEFINITION: Aggregate minimum reorder safety buffer across all active SKUs for the selected date. Used as the lower corridor line in the inventory time-series chart.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Additive within a single snapshot_date. For a single-date KPI use Closing Safety Stock Threshold (kg) with LASTDATE.
+/// SQL VALIDATION: SELECT snapshot_date, ROUND(SUM(safety_stock_kg), 2) FROM fact_inventory_daily GROUP BY snapshot_date ORDER BY snapshot_date;
+Daily Safety Stock Threshold (kg) = 
+SUM(fact_inventory_daily[safety_stock_kg])
+
+
+/// MEASURE: Closing Safety Stock Threshold (kg)
+/// DEFINITION: Total minimum safety stock quantity held across all 14 active SKUs on the final calendar date of the selected context. Used as a KPI card benchmark alongside Closing Stock Quantity (kg).
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: Non-additive across time; uses LASTDATE snapshot.
+/// SQL VALIDATION: SELECT ROUND(SUM(safety_stock_kg), 2) FROM fact_inventory_daily WHERE snapshot_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 7,550.00 kg (14 SKUs × static per-SKU thresholds)
+Closing Safety Stock Threshold (kg) = 
+CALCULATE(
+    SUM(fact_inventory_daily[safety_stock_kg]),
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// MEASURE: Under Reorder SKU Days
+/// DEFINITION: Total count of SKU-days where warehouse closing stock was below the minimum reorder safety stock threshold. Signals inventory risk events requiring procurement intervention.
+/// FORMAT: Integer (`#,##0`)
+/// FILTER BEHAVIOR: Filtered count of under-reorder events across active SKU-days in context.
+/// SQL VALIDATION: SELECT COUNT(*) FROM fact_inventory_daily WHERE under_reorder_flag = 1;
+/// EXPECTED: 2023: 283 | 2024: 232 | 2025: 294 | All: 809
+Under Reorder SKU Days = 
+CALCULATE(
+    COUNTROWS(fact_inventory_daily),
+    fact_inventory_daily[under_reorder_flag] = TRUE()
+)
+
+
+/// MEASURE: FIFO Aged Stock (kg) [Snapshot]
+/// DEFINITION: Total physical weight of on-hand FIFO inventory lots aged over 60 days at the selected month-end snapshot. Collapses to the LASTDATE of the selected period.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: LASTDATE guard prevents multi-snapshot summation. For 2025-12-31: returns 11,953.10 kg.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE is_aged_over_60d = 1 AND month_end_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 11,953.10 kg (61–90d: 11,867.23 kg + 91–120d: 85.87 kg)
+FIFO Aged Stock (kg) [Snapshot] = 
+CALCULATE(
     SUM(fact_stock_age_monthly[remaining_qty_kg]),
-    0
+    fact_stock_age_monthly[is_aged_over_60d] = 1,
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// MEASURE: Stock Age 0-30d (kg)
+/// DEFINITION: Physical weight of on-hand FIFO lot inventory in the 0–30 day freshness bucket at the selected month-end snapshot.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: LASTDATE guard. Only 4 month-end snapshots exist (Sep–Dec 2025); earlier dates return BLANK.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE age_bucket = '0-30 Days' AND month_end_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 3,096.65 kg
+Stock Age 0-30d (kg) = 
+CALCULATE(
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    fact_stock_age_monthly[age_bucket] = "0-30 Days",
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// MEASURE: Stock Age 31-60d (kg)
+/// DEFINITION: Physical weight of on-hand FIFO lot inventory in the 31–60 day freshness bucket at the selected month-end snapshot.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: LASTDATE guard. See Stock Age 0-30d (kg) notes.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE age_bucket = '31-60 Days' AND month_end_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 40,098.27 kg
+Stock Age 31-60d (kg) = 
+CALCULATE(
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    fact_stock_age_monthly[age_bucket] = "31-60 Days",
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// MEASURE: Stock Age 61-90d (kg)
+/// DEFINITION: Physical weight of on-hand FIFO lot inventory in the 61–90 day freshness bucket at the selected month-end snapshot. Any quantity in this bucket triggers quality monitoring per FSSAI guidelines.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: LASTDATE guard. See Stock Age 0-30d (kg) notes.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE age_bucket = '61-90 Days' AND month_end_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 11,867.23 kg
+Stock Age 61-90d (kg) = 
+CALCULATE(
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    fact_stock_age_monthly[age_bucket] = "61-90 Days",
+    LASTDATE(dim_date[calendar_date])
+)
+
+
+/// MEASURE: Stock Age Over 90d (kg)
+/// DEFINITION: Physical weight of on-hand FIFO lot inventory aged over 90 days at the selected month-end snapshot. The current dataset contains a single 91–120 Day bucket (85.87 kg of SW320 Scorched Whole, LAY-00000255 at 2025-12-31). No "Over 120 Days" rows exist in the current data.
+/// FORMAT: Decimal (`#,##0.00 kg`)
+/// FILTER BEHAVIOR: LASTDATE guard. Captures both "91-120 Days" and any future "Over 120 Days" buckets.
+/// SQL VALIDATION: SELECT ROUND(SUM(remaining_qty_kg), 2) FROM fact_stock_age_monthly WHERE age_bucket IN ('91-120 Days', 'Over 120 Days') AND month_end_date = '2025-12-31';
+/// EXPECTED (2025-12-31): 85.87 kg (91-120 Days only; no Over 120 Days rows in current data)
+Stock Age Over 90d (kg) = 
+CALCULATE(
+    SUM(fact_stock_age_monthly[remaining_qty_kg]),
+    fact_stock_age_monthly[age_bucket] IN {"91-120 Days", "Over 120 Days"},
+    LASTDATE(dim_date[calendar_date])
 )
 
 

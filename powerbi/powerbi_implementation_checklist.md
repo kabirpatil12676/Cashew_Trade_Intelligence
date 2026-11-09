@@ -85,7 +85,7 @@ Ensure column types match the specification below:
   - `fact_ar_aging_monthly`: `invoiced_amount`, `allocated_payment_amount`, `open_balance_amount`, `bucket_current`, `bucket_1_30`, `bucket_31_60`, `bucket_61_90`, `bucket_over_90`
   - `fact_stock_age_monthly`: `remaining_value`
 - **Quantities & Physical Weights:** Set type to `Decimal Number` (`1.2` icon):
-  - `fact_sales_item[quantity_kg]`
+  - `fact_sales_item[quantity_kg]` *(CRITICAL: Must be Decimal Number, NOT Whole Number. Whole Number coercion rounds 12 partial-fill rows and causes +0.52 kg distortion).*
   - `fact_purchase_item[quantity_kg]`
   - `fact_inventory_daily[opening_stock_kg]`, `closing_stock_kg`, `inward_qty_kg`, `outward_qty_kg`, `reorder_point_kg`, `safety_stock_kg`
   - `fact_unmet_demand[unfulfilled_qty_kg]`
@@ -344,7 +344,8 @@ Apply the visual specifications documented in [`powerbi/dashboard_design_specifi
 | **Gross Sales Revenue** | ₹ 661,167,148.30 | ₹ 661,167,148.30 | SQL Ground Truth Certified |
 | **Total Discounts** | ₹ 13,953,196.36 | ₹ 13,953,196.36 | SQL Ground Truth Certified |
 | **Effective Discount Rate %** | 2.11% | 2.11% | SQL Ground Truth Certified |
-| **Total Volume Sold (MT)** | 915.69 MT | 915.69 MT (915,694.48 kg) | SQL Ground Truth Certified |
+| **Total Volume Sold (kg)** | **915,694.48 kg** | **915,694.48 kg** *(NOT 915,695.00 kg — verify Decimal Number)* | SQL Ground Truth Certified |
+| **Total Volume Sold (MT)** | **915.69448 MT** | **915.69448 MT** *(Display: 915.69 MT)* | SQL Ground Truth Certified |
 | **Distinct Sales Invoices** | 3,095 | 3,095 | SQL Ground Truth Certified |
 | **Average Selling Price (ASP)**| ₹ 706.80 / kg | ₹ 706.80 / kg | SQL Ground Truth Certified |
 | **Average Order Value (AOV)** | ₹ 209,115.98 | ₹ 209,115.98 | SQL Ground Truth Certified |

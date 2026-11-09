@@ -5,7 +5,7 @@
 [![Database](https://img.shields.io/badge/SQLite-3.45-green.svg)](https://www.sqlite.org/)
 [![Financial Modeling](https://img.shields.io/badge/Microsoft_Excel-Audit_Model-darkgreen.svg)](https://www.microsoft.com/excel)
 [![Business Intelligence](https://img.shields.io/badge/Power_BI-Semantic_Model-yellow.svg)](https://powerbi.microsoft.com/)
-[![Tests](https://img.shields.io/badge/pytest-19%2F19%20Passing-brightgreen.svg)](tests/test_validation.py)
+[![Tests](https://img.shields.io/badge/pytest-20%2F20%20Passing-brightgreen.svg)](tests/test_validation.py)
 [![Status](https://img.shields.io/badge/Portfolio_Project-Production_Grade-orange.svg)]()
 
 ---
@@ -53,7 +53,7 @@ This repository showcases production analytics engineering best practices using 
 | **Analytical Modeling** | **SQL (ANSI Standard)** | Star schema views (`dim_*`, `fact_*`), CTE-based historical AR replay, 19 KPI queries. |
 | **Financial Reconciliation** | **Microsoft Excel / openpyxl** | Independent 5-sheet workbook cross-verifying MAC, freight plugs, FIFO, and AR aging. |
 | **Business Intelligence** | **Power BI / DAX** | 10 certified star-schema CSVs, 19 audited DAX measures, 5-page enterprise dashboard spec & checklist. |
-| **Testing & Quality Control**| **pytest (19/19 Suite)** | Automated reconciliation test suite verifying accounting identities and relational integrity. |
+| **Testing & Quality Control**| **pytest (20/20 Suite)** | Automated reconciliation test suite verifying accounting identities, relational integrity, and quantity precision. |
 
 ```mermaid
 flowchart TD
@@ -146,7 +146,7 @@ All 19 KPIs specified in `docs/KPI_DEFINITIONS.md` have been validated across Py
 
 ## 5. Automated Data Quality & Verification Test Suite
 
-The test suite (`tests/test_validation.py`) executes 19 automated verification assertions using `pytest`, guaranteeing mathematical consistency and relational integrity:
+The test suite (`tests/test_validation.py`) executes 20 automated verification assertions using `pytest`, guaranteeing mathematical consistency, relational integrity, and quantity precision:
 
 ```bash
 $ pytest tests/test_validation.py -v
@@ -154,23 +154,24 @@ $ pytest tests/test_validation.py -v
 tests/test_validation.py::test_01_referential_integrity            PASSED [ 5%]
 tests/test_validation.py::test_02_no_negative_inventory            PASSED [10%]
 tests/test_validation.py::test_03_monthly_quantity_reconciliation  PASSED [15%]
-tests/test_validation.py::test_04_monthly_value_reconciliation     PASSED [21%]
-tests/test_validation.py::test_05_freight_and_handling_plugs       PASSED [26%]
-tests/test_validation.py::test_06_invoice_math_crossfoot           PASSED [31%]
-tests/test_validation.py::test_07_tax_rule_exclusivity             PASSED [36%]
-tests/test_validation.py::test_08_cogs_and_mac_integrity           PASSED [42%]
-tests/test_validation.py::test_09_payment_allocation_integrity     PASSED [47%]
-tests/test_validation.py::test_10_ar_balance_reconciliation        PASSED [52%]
-tests/test_validation.py::test_11_realized_margin_calibration      PASSED [57%]
-tests/test_validation.py::test_12_unfulfilled_orders_recorded      PASSED [63%]
-tests/test_validation.py::test_13_primary_key_uniqueness           PASSED [68%]
-tests/test_validation.py::test_14_invoice_number_uniqueness        PASSED [73%]
-tests/test_validation.py::test_15_gst_tax_exclusivity              PASSED [78%]
-tests/test_validation.py::test_16_base_case_fill_rate              PASSED [84%]
-tests/test_validation.py::test_17_no_negative_cogs                 PASSED [89%]
-tests/test_validation.py::test_18_payment_dates_after_invoices     PASSED [94%]
-tests/test_validation.py::test_19_annual_volume_in_target_band     PASSED [100%]
-============================= 19 passed in 2.06s ==============================
+tests/test_validation.py::test_04_monthly_value_reconciliation     PASSED [20%]
+tests/test_validation.py::test_05_freight_and_handling_plugs       PASSED [25%]
+tests/test_validation.py::test_06_invoice_math_crossfoot           PASSED [30%]
+tests/test_validation.py::test_07_tax_rule_exclusivity             PASSED [35%]
+tests/test_validation.py::test_08_cogs_and_mac_integrity           PASSED [40%]
+tests/test_validation.py::test_09_payment_allocation_integrity     PASSED [45%]
+tests/test_validation.py::test_10_ar_balance_reconciliation        PASSED [50%]
+tests/test_validation.py::test_11_realized_margin_calibration      PASSED [55%]
+tests/test_validation.py::test_12_unfulfilled_orders_recorded      PASSED [60%]
+tests/test_validation.py::test_13_primary_key_uniqueness           PASSED [65%]
+tests/test_validation.py::test_14_invoice_number_uniqueness        PASSED [70%]
+tests/test_validation.py::test_15_gst_tax_exclusivity              PASSED [75%]
+tests/test_validation.py::test_16_base_case_fill_rate              PASSED [80%]
+tests/test_validation.py::test_17_no_negative_cogs                 PASSED [85%]
+tests/test_validation.py::test_18_payment_dates_after_invoices     PASSED [90%]
+tests/test_validation.py::test_19_annual_volume_in_target_band     PASSED [95%]
+tests/test_validation.py::test_20_sales_quantity_precision         PASSED [100%]
+============================= 20 passed in 2.15s ==============================
 ```
 
 ---

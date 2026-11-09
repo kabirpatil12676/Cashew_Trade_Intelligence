@@ -149,6 +149,19 @@ To ensure optimal VertiPaq tabular storage and correct DAX evaluation, apply the
 | `fact_unmet_demand` | `requested_qty_kg`, `fulfilled_qty_kg`, `unmet_qty_kg` | `#,##0.00` |
 | `fact_stock_age_monthly`| `remaining_qty_kg`, `landed_unit_cost` | `#,##0.00` |
 
+> [!CAUTION]
+> ### ⚠️ CRITICAL: Power Query 1,000-Row Type Detection Pitfall (+0.52 kg Discrepancy)
+> By default, Power Query's automatic type detector (`#"Changed Type"`) inspects only the **first 1,000 rows** of an imported CSV.
+> In `fact_sales_item.csv`, rows 1 through 1,164 are all whole numbers (`100.00`, `200.00`, etc.). The first partial-fill invoice item with fractional kilograms occurs at **row 1,166** (`SINVI-00001166`, with `161.83` kg).
+> Consequently, Power Query's default type inference errantly coerces `quantity_kg` to `Int64.Type` (**Whole Number**).
+> Coercing to `Int64.Type` rounds the 12 partial-fill decimal rows to the nearest integer, introducing an artificial **+0.52 kg cumulative distortion** (`915,695.00 kg` instead of certified ground truth `915,694.48 kg`).
+>
+> **Mandatory Action:**
+> In Power Query or Power BI Desktop:
+> - **Power Query M:** Ensure `{"quantity_kg", type number}` (Decimal Number) or `Double.Type` is used, **NEVER** `Int64.Type`.
+> - **Power BI Desktop GUI:** Select `fact_sales_item[quantity_kg]` $\to$ on the **Column Tools** ribbon, set **Data Type** to `Decimal Number`.
+> - **Verification:** `SUM(fact_sales_item[quantity_kg])` must evaluate to exact **`915,694.48 kg`** (**`915.69448 MT`**).
+
 ### 4.3 Date Columns $\to$ `Date`
 | Table | Column Names | Power BI Data Type |
 | :--- | :--- | :---: |
@@ -185,9 +198,13 @@ Before authoring visuals or creating DAX measures, execute this 5-point verifica
 4. **Sort By Column:**
    - On `dim_date`, select `month_name` $\to$ click **`Sort by column`** $\to$ select `month_number`.
    - On `dim_date`, select `month_year` $\to$ click **`Sort by column`** $\to$ select `date_key`.
-5. **No Synthetic Drift Ground-Truth Test:**
+5. **No Revenue Drift Ground-Truth Test:**
    - Create a temporary card with `SUM(fact_sales_item[net_taxable_amount])`.
    - The value must evaluate to the SQL ground truth of **₹ 647,213,951.94** (₹ 647.21M).
+6. **No Quantity Drift & Decimal Precision Test:**
+   - Create a temporary card with `SUM(fact_sales_item[quantity_kg])`.
+   - The value must evaluate to exact **915,694.48 kg** (or **915.69448 MT**).
+   - If the card displays `915,695.00 kg`, `quantity_kg` was misclassified as `Whole Number`. Change Data Type to `Decimal Number`.
 
 ---
 *Certified against SQLite database snapshot `data/database/cashew_trade.db`.*

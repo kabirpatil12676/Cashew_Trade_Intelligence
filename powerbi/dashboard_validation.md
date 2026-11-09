@@ -27,7 +27,7 @@ These baseline figures represent the un-sliced enterprise totals across all 3 ye
 | **Total Trade Discounts** | `SUM(fact_sales_item[discount_amount])` | `SELECT ROUND(SUM(discount_amount), 2) FROM fact_sales_item;` | **₹ 13,953,196.36** | SQL Ground Truth Certified |
 | **Effective Discount %** | `DIVIDE([Total Trade Discounts], SUM(gross_amount), 0)`| `SELECT ROUND(SUM(discount_amount) / SUM(gross_amount) * 100, 2) FROM fact_sales_item;` | **2.11%** | SQL Ground Truth Certified |
 | **Total Volume Sold (kg)**| `SUM(fact_sales_item[quantity_kg])` | `SELECT ROUND(SUM(quantity_kg), 2) FROM fact_sales_item;` | **915,694.48 kg** | SQL Ground Truth Certified |
-| **Total Volume Sold (MT)**| `DIVIDE([Total Volume Sold (kg)], 1000, 0)` | `SELECT ROUND(SUM(quantity_kg) / 1000.0, 2) FROM fact_sales_item;` | **915.69 MT** | SQL Ground Truth Certified |
+| **Total Volume Sold (MT)**| `DIVIDE([Total Volume Sold (kg)], 1000, 0)` | `SELECT ROUND(SUM(quantity_kg) / 1000.0, 5) FROM fact_sales_item;` | **915.69448 MT** | SQL Ground Truth Certified |
 | **Distinct Invoices** | `DISTINCTCOUNT(fact_sales_item[invoice_id])` | `SELECT COUNT(DISTINCT invoice_id) FROM fact_sales_item;` | **3,095** | SQL Ground Truth Certified |
 | **Active Customers** | `DISTINCTCOUNT(fact_sales_item[customer_id])` | `SELECT COUNT(DISTINCT customer_id) FROM fact_sales_item;` | **85** | SQL Ground Truth Certified |
 | **Average Selling Price** | `DIVIDE([Net Sales Revenue], [Total Volume (kg)], 0)` | `SELECT ROUND(SUM(net_taxable_amount) / SUM(quantity_kg), 2) FROM fact_sales_item;` | **₹ 706.80 / kg** | SQL Ground Truth Certified |
@@ -36,6 +36,19 @@ These baseline figures represent the un-sliced enterprise totals across all 3 ye
 | **Gross Profit Amount** | `[Net Sales Revenue] - [COGS]` | `SELECT ROUND(SUM(line_gross_profit), 2) FROM fact_sales_item;` | **₹ 82,712,283.34** | SQL Ground Truth Certified |
 | **Blended Gross Margin %**| `DIVIDE([Gross Profit Amount], [Net Revenue], 0)` | `SELECT ROUND(SUM(line_gross_profit) / SUM(net_taxable_amount) * 100, 2) FROM fact_sales_item;` | **12.78%** | SQL Ground Truth Certified |
 | **Gross Profit per kg** | `DIVIDE([Gross Profit Amount], [Volume kg], 0)` | `SELECT ROUND(SUM(line_gross_profit) / SUM(quantity_kg), 2) FROM fact_sales_item;` | **₹ 90.33 / kg** | SQL Ground Truth Certified |
+
+### 1.1 Quantity Precision Audit: Investigating the +0.52 kg Discrepancy
+- **Certified Ground Truth:**
+  - SQLite: `SELECT SUM(quantity_kg) FROM fact_sales_item;` $\to$ **`915,694.48 kg`** (`915.69448 MT`).
+  - Pandas reading `data/powerbi_export/fact_sales_item.csv`: **`915,694.48 kg`**.
+- **Root Cause of Power BI Reporting 915,695.00 kg:**
+  - In `fact_sales_item`, 5,874 of the 5,886 rows have integer order weights. Exactly **12 rows** carry fractional decimals due to partial fulfillment during stockout events (e.g. 161.83 kg, 126.98 kg, 102.85 kg, summing to **2,144.48 kg**).
+  - The first fractional row appears at row 1,166 (`SINVI-00001166`). Because Power Query's automatic type detection inspects only the first 1,000 rows, it samples exclusively whole numbers and auto-generates `{"quantity_kg", Int64.Type}` (**Whole Number**).
+  - When coerced to `Int64`, Power Query rounds the 12 fractional rows to the nearest integer (summing to **2,145.00 kg**), introducing an exact **+0.52 kg rounding distortion** (`915,694.48 + 0.52 = 915,695.00 kg`).
+- **Remediation & Acceptance Criteria:**
+  - Re-exported `fact_sales_item.csv` with explicit two-decimal formatting (`%.2f`).
+  - In Power BI Desktop / Power Query, `quantity_kg` must be set to **`Decimal Number`** (`type number`).
+  - Expected runtime value: **`915,694.48 kg`** / **`915.69448 MT`** (verified in `tests/test_validation.py::test_20_sales_quantity_precision`).
 
 ---
 
