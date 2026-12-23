@@ -108,27 +108,27 @@ flowchart TD
 Built in [`powerbi/Report.pbix`](powerbi/Report.pbix) (`1920×1080`, Fluent theme) using a dedicated numeric **`₹ Cr` presentation layer** (`DIVIDE([Base Measure], 10000000)`, custom format `₹ #,##0.00 "Cr"`, chart display units set to `None`). All monetary base measures remain intact.
 
 ### 1. Executive Overview
-<!-- Screenshot placeholder: export Page 1 to assets/screenshots/01_executive_overview.png and insert ![Executive Overview](assets/screenshots/01_executive_overview.png) -->
+![Executive Overview Power BI dashboard showing KPI cards in INR Crore, monthly revenue and gross profit trend, product grade profitability, and revenue by sales channel](assets/screenshots/01_executive_overview.png)
 - **Visuals:** KPI cards (`Net Sales Revenue`, `Cost of Goods Sold`, `Gross Profit` in `₹ Cr`; `Sales Volume (MT)`, `Gross Margin %`, `ASP (₹/kg)`), 36-month `Monthly Revenue & Gross Profit` trend (`₹ Cr`), `Product Grade Profitability` (`₹ Cr`), and `Revenue by Sales Channel` (`₹ Cr`).
 - **Focus:** Top-line trajectory, festive surges, and channel/grade profitability at a glance.
 
 ### 2. Sales & Customer Intelligence
-<!-- Screenshot placeholder: export Page 2 to assets/screenshots/02_sales_customer_intelligence.png and insert ![Sales & Customer Intelligence](assets/screenshots/02_sales_customer_intelligence.png) -->
+![Sales and Customer Intelligence Power BI dashboard showing top 10 customers by revenue in INR Crore, revenue by region, and revenue by customer credit tier](assets/screenshots/02_sales_customer_intelligence.png)
 - **Visuals:** `Top 10 Customers by Revenue` (Top N filter, sort, values, and tooltips all bound to `₹ Cr` measures), `Revenue by Region` (`₹ Cr`), and `Revenue by Customer Credit Tier` donut (`₹ Cr`) with `Gross Profit Cr`, `Gross Margin %`, and `Customer Count` tooltips.
 - **Focus:** Customer concentration, regional footprint, and credit-tier exposure.
 
 ### 3. Product & Pricing Intelligence
-<!-- Screenshot placeholder: export Page 3 to assets/screenshots/03_product_pricing_intelligence.png and insert ![Product & Pricing Intelligence](assets/screenshots/03_product_pricing_intelligence.png) -->
+![Product and Pricing Intelligence Power BI dashboard showing revenue by cashew grade in INR Crore, gross margin, average selling price in INR per kg, and grade-level performance matrix in INR](assets/screenshots/03_product_pricing_intelligence.png)
 - **Visuals:** `Net Sales Revenue` & `Gross Profit` (`₹ Cr`), `Sales Volume (MT)`, `ASP (₹/kg)`, `Gross Margin %` KPIs; `Revenue by Cashew Grade` (`₹ Cr`), `Gross Margin by Cashew Grade`, `Average Selling Price by Cashew Grade` (`₹/kg`) with `₹ Cr` tooltips; and `Grade-Level Commercial Performance` matrix.
 - **Unit note:** The **Grade-Level Commercial Performance** matrix intentionally retains detailed **INR** values for exact line-item reconciliation.
 
 ### 4. Procurement & Supplier Intelligence
-<!-- Screenshot placeholder: export Page 4 to assets/screenshots/04_procurement_supplier_intelligence.png and insert ![Procurement & Supplier Intelligence](assets/screenshots/04_procurement_supplier_intelligence.png) -->
+![Procurement and Supplier Intelligence Power BI dashboard showing landed procurement spend in INR Crore, monthly trend, top 10 suppliers, weighted landed cost in INR per kg, and supplier performance matrix](assets/screenshots/04_procurement_supplier_intelligence.png)
 - **Visuals:** `Total Landed Procurement Spend` (`₹ Cr`), `Total Purchase Volume (MT)`, `Active Suppliers`, `Average Landed Cost (₹/kg)`, `PPV (₹/kg)`, `PPV %`, and `Average Realized Lead Time (Days)` KPIs; `Monthly Procurement Spend Trend` (`₹ Cr` with `Total Logistics Friction Spend Cr` tooltip); `Top 10 Suppliers by Procurement Spend` (`₹ Cr` Top N filter and sort); `Weighted Landed Cost by Cashew Grade` (`₹/kg` with `₹ Cr` tooltip); and conditional-formatted `Supplier Performance Matrix`.
 - **Focus:** Sourcing spend dynamics, landed-cost efficiency, PPV discipline, and supplier quality/lead-time comparison.
 
 ### 5. Inventory & Working Capital
-<!-- Screenshot placeholder: export Page 5 to assets/screenshots/05_inventory_working_capital.png and insert ![Inventory & Working Capital](assets/screenshots/05_inventory_working_capital.png) -->
+![Inventory and Working Capital Power BI dashboard showing closing inventory and receivables KPIs in INR Crore, daily stock position vs safety stock in kg, historical receivables ageing trend, and FIFO inventory ageing analysis](assets/screenshots/05_inventory_working_capital.png)
 - **Visuals:** `Closing Inventory Valuation`, `As-Of Open AR`, and `As-Of Overdue AR` (`₹ Cr`); `Overdue Receivables %`, `DSO`, `DSI`, `Annualized Inventory Turnover`, and `Order Fill Rate %` KPIs; `Daily Stock Position vs Safety Stock` (`kg`, with `Closing Inventory Valuation Cr` tooltip); `Historical Receivables Ageing Trend` (`Open AR Balance Cr`, `₹ Cr`); and `FIFO Inventory Ageing Analysis` (`kg`, Sep–Dec 2025 snapshots).
 - **Focus:** Safety-stock adherence, aged-lot monitoring, and historical receivables delinquency.
 
